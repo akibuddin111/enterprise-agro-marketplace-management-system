@@ -1,0 +1,138 @@
+<div class="vendor-form-page">
+  <section class="form-shell">
+    <header class="form-header">
+      <div class="header-copy">
+        <span class="header-icon">
+          <i class="bi" [ngClass]="isEditMode ? 'bi-shop-window' : 'bi-shop'"></i>
+        </span>
+        <div>
+          <span class="header-kicker">VENDOR MANAGEMENT</span>
+          <h1>{{ isEditMode ? 'Edit Vendor' : 'Create Vendor' }}</h1>
+          <p>{{ isEditMode ? 'Update vendor ownership, contact, and onboarding information.' : 'Register a new supply partner for marketplace onboarding.' }}</p>
+        </div>
+      </div>
+      <button type="button" class="back-button" (click)="cancel()">
+        <i class="bi bi-arrow-left"></i> Back to vendors
+      </button>
+    </header>
+
+    <section class="form-content">
+      <div class="section-title">
+        <div>
+          <span>Vendor details</span>
+          <h2>Supply partner information</h2>
+        </div>
+        <span class="required-note"><i class="bi bi-patch-check"></i> Onboarding profile</span>
+      </div>
+
+      <div class="form-grid">
+        <div class="field-group">
+          <label for="vendorCode">Vendor Code</label>
+          <div class="field-control">
+            <i class="bi bi-upc-scan"></i>
+            <input
+              id="vendorCode"
+              type="text"
+              [(ngModel)]="vendor.vendorCode"
+              name="vendorCode"
+              placeholder="e.g. VEN-00001" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="companyId">Company</label>
+          <div class="field-control select-control">
+            <i class="bi bi-buildings"></i>
+            <select id="companyId" [(ngModel)]="vendor.companyId" name="companyId">
+              <option [ngValue]="undefined">Select Company</option>
+              <option *ngFor="let company of companies" [ngValue]="company.id">{{ company.companyName }}</option>
+            </select>
+            <i class="bi bi-chevron-down"></i>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="vendorName">Vendor Name</label>
+          <div class="field-control">
+            <i class="bi bi-shop-window"></i>
+            <input
+              id="vendorName"
+              type="text"
+              [(ngModel)]="vendor.vendorName"
+              name="vendorName"
+              placeholder="Enter vendor name" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="onboardingStatus">Onboarding Status</label>
+          <div class="field-control select-control">
+            <i class="bi bi-signpost-split"></i>
+            <select id="onboardingStatus" [(ngModel)]="vendor.onboardingStatus" name="onboardingStatus">
+              <option *ngFor="let status of availableOnboardingStatuses" [value]="status">
+                {{ formatStatus(status) }}
+              </option>
+            </select>
+            <i class="bi bi-chevron-down"></i>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="contactPersonName">Contact Person</label>
+          <div class="field-control">
+            <i class="bi bi-person"></i>
+            <input
+              id="contactPersonName"
+              type="text"
+              [(ngModel)]="vendor.contactPersonName"
+              name="contactPersonName"
+              placeholder="Enter contact person's name" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="contactPersonPhone">Contact Phone</label>
+          <div class="field-control">
+            <i class="bi bi-telephone"></i>
+            <input
+              id="contactPersonPhone"
+              type="tel"
+              [(ngModel)]="vendor.contactPersonPhone"
+              name="contactPersonPhone"
+              placeholder="+880 1XXX-XXXXXX" />
+          </div>
+        </div>
+
+        <div class="field-group contact-email-field">
+          <label for="contactPersonEmail">Contact Email</label>
+          <div class="field-control">
+            <i class="bi bi-envelope"></i>
+            <input
+              id="contactPersonEmail"
+              type="email"
+              [(ngModel)]="vendor.contactPersonEmail"
+              name="contactPersonEmail"
+              placeholder="contact@vendor.com" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-footer">
+        <div class="security-note">
+          <span><i class="bi bi-shield-check"></i></span>
+          <div>
+            <strong>Vendor onboarding</strong>
+            <small>Approval and compliance documents can be managed after saving.</small>
+          </div>
+        </div>
+
+        <app-form-actions
+          [saveLabel]="isEditMode ? 'Update Vendor' : 'Create Vendor'"
+          (save)="save()"
+          (reset)="reset()"
+          (cancel)="cancel()">
+        </app-form-actions>
+      </div>
+    </section>
+  </section>
+</div>

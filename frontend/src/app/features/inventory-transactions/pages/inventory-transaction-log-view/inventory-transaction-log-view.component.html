@@ -1,0 +1,161 @@
+<div class="transaction-log">
+  <div class="loading-state" *ngIf="loading">
+    <span class="loading-spinner"></span>
+    <strong>Loading transaction log</strong>
+    <p>Fetching stock movement history...</p>
+  </div>
+
+  <div class="error-banner" *ngIf="errorMessage && !loading">
+    <i class="bi bi-exclamation-octagon-fill"></i>
+    <span>{{ errorMessage }}</span>
+    <button type="button" (click)="loadTransaction()">Try again</button>
+  </div>
+
+  <ng-container *ngIf="transaction as currentTransaction">
+    <section class="log-hero">
+      <div class="hero-copy">
+        <span class="hero-kicker"><i class="bi bi-clock-history"></i> INVENTORY AUDIT</span>
+        <h1>Transaction Log</h1>
+        <p>Inspect the full stock movement trail for this inventory event with before, after, and reference context.</p>
+        <div class="hero-meta">
+          <span><i class="bi bi-geo-alt-fill"></i> {{ currentTransaction.warehouseName || currentTransaction.warehouseId }}</span>
+          <span><i class="bi bi-box-seam-fill"></i> {{ currentTransaction.productName || currentTransaction.productId }}</span>
+          <span><i class="bi bi-tag-fill"></i> {{ formatStatus(currentTransaction.transactionType) }}</span>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <a class="action-button ghost" routerLink="/admin/inventory-transactions/list">
+          <i class="bi bi-arrow-left"></i> Back to list
+        </a>
+        <button type="button" class="action-button ghost" (click)="loadTransaction()">
+          <i class="bi bi-arrow-clockwise"></i> Refresh
+        </button>
+      </div>
+    </section>
+
+    <section class="summary-grid">
+      <article class="summary-card summary-blue">
+        <span class="summary-icon"><i class="bi bi-box-seam"></i></span>
+        <div>
+          <small>Movement type</small>
+          <strong>{{ formatStatus(currentTransaction.transactionType) }}</strong>
+          <p>Reference event classification</p>
+        </div>
+      </article>
+      <article class="summary-card summary-green">
+        <span class="summary-icon"><i class="bi bi-arrow-left-right"></i></span>
+        <div>
+          <small>Quantity change</small>
+          <strong [class.positive]="currentTransaction.quantityChange >= 0" [class.negative]="currentTransaction.quantityChange < 0">
+            {{ currentTransaction.quantityChange > 0 ? '+' : '' }}{{ currentTransaction.quantityChange }}
+          </strong>
+          <p>{{ movementDirection }}</p>
+        </div>
+      </article>
+      <article class="summary-card summary-amber">
+        <span class="summary-icon"><i class="bi bi-calculator"></i></span>
+        <div>
+          <small>Before quantity</small>
+          <strong>{{ currentTransaction.beforeQuantity }}</strong>
+          <p>Stock on hand prior to event</p>
+        </div>
+      </article>
+      <article class="summary-card summary-cyan">
+        <span class="summary-icon"><i class="bi bi-graph-up-arrow"></i></span>
+        <div>
+          <small>After quantity</small>
+          <strong>{{ currentTransaction.afterQuantity }}</strong>
+          <p>Stock on hand after event</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="workspace-grid">
+      <article class="workspace-card chart-card">
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">Quantity movement</span>
+            <h2>Before vs after</h2>
+          </div>
+          <span class="delta-pill" [class.positive]="currentTransaction.quantityChange >= 0" [class.negative]="currentTransaction.quantityChange < 0">
+            {{ currentTransaction.quantityChange > 0 ? '+' : '' }}{{ currentTransaction.quantityChange }}
+          </span>
+        </div>
+
+        <div class="bar-visual">
+          <div class="bar-item">
+            <span>Before</span>
+            <strong>{{ currentTransaction.beforeQuantity }}</strong>
+            <div class="bar-track">
+              <span class="bar-fill before" [style.width.%]="getBeforeBarWidth(currentTransaction)"></span>
+            </div>
+          </div>
+          <div class="bar-item">
+            <span>After</span>
+            <strong>{{ currentTransaction.afterQuantity }}</strong>
+            <div class="bar-track">
+              <span class="bar-fill after" [style.width.%]="getAfterBarWidth(currentTransaction)"></span>
+            </div>
+          </div>
+          <div class="status-note" [class.positive]="currentTransaction.quantityChange >= 0" [class.negative]="currentTransaction.quantityChange < 0">
+            <i class="bi" [ngClass]="currentTransaction.quantityChange >= 0 ? 'bi-arrow-up-right' : 'bi-arrow-down-right'"></i>
+            {{ movementText }}
+          </div>
+        </div>
+      </article>
+
+      <article class="workspace-card details-card">
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">Reference context</span>
+            <h2>Transaction identity</h2>
+          </div>
+          <span class="soft-badge">{{ formatStatus(currentTransaction.referenceType || 'MANUAL') }}</span>
+        </div>
+
+        <div class="detail-list">
+          <div><span>Product</span><strong>{{ currentTransaction.productName || currentTransaction.productId || 'Unavailable' }}</strong></div>
+          <div><span>Variant</span><strong>{{ currentTransaction.variantCode || currentTransaction.variantId || 'Unavailable' }}</strong></div>
+          <div><span>Warehouse</span><strong>{{ currentTransaction.warehouseName || currentTransaction.warehouseId || 'Unavailable' }}</strong></div>
+          <div><span>Reference type</span><strong>{{ currentTransaction.referenceType || 'Manual' }}</strong></div>
+          <div><span>Reference ID</span><strong>{{ currentTransaction.referenceId || 'Not linked' }}</strong></div>
+          <div><span>Logged at</span><strong>{{ currentTransaction.createdAt ? (currentTransaction.createdAt | date:'medium') : 'Not available' }}</strong></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="timeline-panel">
+      <div class="section-heading">
+        <div>
+          <span class="section-kicker">Audit trail</span>
+          <h2>Movement timeline</h2>
+        </div>
+      </div>
+
+      <div class="timeline">
+        <div class="timeline-item complete">
+          <span class="timeline-icon"><i class="bi bi-box-seam"></i></span>
+          <div>
+            <strong>Stock captured</strong>
+            <p>System recorded the transaction event and reference metadata.</p>
+          </div>
+        </div>
+        <div class="timeline-item complete">
+          <span class="timeline-icon"><i class="bi bi-clipboard-data"></i></span>
+          <div>
+            <strong>Quantity validated</strong>
+            <p>Before and after quantities were reconciled against the movement delta.</p>
+          </div>
+        </div>
+        <div class="timeline-item complete">
+          <span class="timeline-icon"><i class="bi bi-shield-check"></i></span>
+          <div>
+            <strong>Ledger ready</strong>
+            <p>This event is ready for warehouse and inventory audit review.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </ng-container>
+</div>

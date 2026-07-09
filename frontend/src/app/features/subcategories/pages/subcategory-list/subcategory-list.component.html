@@ -1,0 +1,35 @@
+<app-page-header
+  title="Subcategory Management"
+  subtitle="Maintain category-to-subcategory relationships for deeper catalog segmentation."
+  actionLabel="Add Subcategory"
+  actionRoute="/admin/subcategories/create">
+</app-page-header>
+
+<div class="card admin-card">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Subcategory</th>
+            <th>Parent Category</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let subcategory of subcategories">
+            <td>{{ subcategory.subcategoryCode }}</td>
+            <td>{{ subcategory.subcategoryName }}</td>
+            <td>{{ subcategory.categoryName || subcategory.categoryId }}</td>
+            <td><span class="badge bg-success-subtle text-success">{{ subcategory.status }}</span></td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-primary" [routerLink]="['/admin/subcategories/edit', subcategory.id]">Edit</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

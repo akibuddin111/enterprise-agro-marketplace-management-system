@@ -1,0 +1,354 @@
+<app-page-header
+  title="Order Details"
+  subtitle="Review the order summary, invoice, and shipment context in one place.">
+</app-page-header>
+
+<div *ngIf="loading" class="text-center py-5">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Loading...</span>
+  </div>
+  <p class="mt-2 mb-0">Loading order details...</p>
+</div>
+
+<div *ngIf="error" class="alert alert-danger" role="alert">
+  {{ error }}
+</div>
+
+<div *ngIf="!loading && (currentOrder || invoice || shipment)" class="order-details-shell">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card details-card summary-card mb-4" *ngIf="currentOrder as order">
+        <div class="card-header summary-header d-flex justify-content-between align-items-start">
+          <div>
+            <p class="eyebrow mb-1">Order Summary</p>
+            <h5 class="mb-1">{{ order.orderCode }}</h5>
+            <div class="text-muted small">
+              {{ getCompanyName() }} &middot; {{ getQuotationRef() }}
+            </div>
+          </div>
+          <div class="d-flex flex-column gap-2 text-end">
+            <span class="badge align-self-end" [ngClass]="getStatusBadgeClass(order.lifecycleStatus)">
+              {{ formatStatus(order.lifecycleStatus) }}
+            </span>
+            <span class="badge align-self-end" [ngClass]="getStatusBadgeClass(getFinancialStatus())">
+              {{ formatStatus(getFinancialStatus()) }}
+            </span>
+            <span class="badge align-self-end" [ngClass]="getStatusBadgeClass(getShipmentStatus())">
+              {{ formatStatus(getShipmentStatus()) }}
+            </span>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-3">
+              <div class="detail-tile">
+                <small class="text-muted">Order Date</small>
+                <div class="fw-semibold">{{ formatDate(order.orderDate) }}</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="detail-tile">
+                <small class="text-muted">Subtotal</small>
+                <div class="fw-semibold">{{ formatAmount(getSubtotal()) }}</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="detail-tile">
+                <small class="text-muted">Tax</small>
+                <div class="fw-semibold">{{ formatAmount(getTaxTotal()) }}</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="detail-tile">
+                <small class="text-muted">Discount</small>
+                <div class="fw-semibold text-success">-{{ formatAmount(getDiscountTotal()) }}</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="detail-tile highlight">
+                <small class="text-muted">Grand Total</small>
+                <div class="fw-bold fs-5 text-primary">{{ formatAmount(getGrandTotal()) }}</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="detail-tile">
+                <small class="text-muted">Created At</small>
+                <div class="fw-semibold">{{ formatDate(order.createdAt) }}</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="detail-tile">
+                <small class="text-muted">Updated At</small>
+                <div class="fw-semibold">{{ formatDate(order.updatedAt) }}</div>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="getOrderNotes()" class="notes-panel mt-4">
+            <small class="text-uppercase text-muted">Order Notes</small>
+            <p class="mb-0">{{ getOrderNotes() }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card details-card mb-4" id="invoice-section">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <div>
+            <p class="eyebrow mb-1">Invoice</p>
+            <h5 class="mb-0">{{ invoice?.invoiceCode || 'No invoice generated yet' }}</h5>
+          </div>
+          <button
+            class="btn btn-sm btn-primary"
+            *ngIf="!invoice"
+            (click)="generateInvoiceAndView()"
+            [disabled]="!canGenerateInvoice()">
+            <i class="bi bi-file-earmark-plus me-1"></i>
+            Generate Invoice
+          </button>
+          <button
+            class="btn btn-sm btn-outline-primary"
+            *ngIf="invoice"
+            (click)="viewInvoice()">
+            <i class="bi bi-eye me-1"></i>
+            View Invoice
+          </button>
+        </div>
+
+        <div class="card-body" *ngIf="invoice as currentInvoice; else invoiceEmpty">
+          <div class="row g-3 align-items-stretch">
+            <div class="col-md-4">
+              <div class="detail-tile highlight h-100">
+                <small class="text-muted">Lifecycle Status</small>
+                <div>
+                  <span class="badge" [ngClass]="getStatusBadgeClass(currentInvoice.lifecycleStatus)">
+                    {{ formatStatus(currentInvoice.lifecycleStatus) }}
+                  </span>
+                </div>
+                <small class="text-muted d-block mt-3">Financial Status</small>
+                <div>
+                  <span class="badge" [ngClass]="getStatusBadgeClass(currentInvoice.financialStatus)">
+                    {{ formatStatus(currentInvoice.financialStatus) }}
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="detail-tile h-100">
+                <small class="text-muted">Invoice Date</small>
+                <div class="fw-semibold">{{ formatDate(currentInvoice.invoiceDate) }}</div>
+                <small class="text-muted d-block mt-3">Due Date</small>
+                <div class="fw-semibold">{{ formatDate(currentInvoice.dueDate) }}</div>
+                <small class="text-muted d-block mt-3">Created At</small>
+                <div class="fw-semibold">{{ formatDate(currentInvoice.createdAt) }}</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="detail-tile h-100">
+                <small class="text-muted">Paid Amount</small>
+                <div class="fw-semibold text-success">{{ formatAmount(currentInvoice.paidTotal) }}</div>
+                <small class="text-muted d-block mt-3">Due Amount</small>
+                <div class="fw-semibold text-danger">{{ formatAmount(currentInvoice.dueTotal) }}</div>
+                <small class="text-muted d-block mt-3">Payment Progress</small>
+                <div class="d-flex justify-content-between small text-muted mb-1">
+                  <span>{{ getPaymentProgress() }}% complete</span>
+                  <span>{{ formatAmount(currentInvoice.grandTotal) }}</span>
+                </div>
+                <div class="progress" style="height: 10px;">
+                  <div
+                    class="progress-bar bg-success"
+                    [style.width.%]="getPaymentProgress()"
+                    role="progressbar">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <h6 class="section-title">Invoice Items</h6>
+            <div class="table-responsive" *ngIf="invoiceItems.length; else noInvoiceItems">
+              <table class="table table-sm align-middle invoice-table">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Variant</th>
+                    <th class="text-end">Qty</th>
+                    <th class="text-end">Unit Price</th>
+                    <th class="text-end">Line Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of invoiceItems">
+                    <td>{{ item.productName }}</td>
+                    <td>{{ item.variantCode }}</td>
+                    <td class="text-end">{{ item.quantity }}</td>
+                    <td class="text-end">{{ formatAmount(item.unitPrice) }}</td>
+                    <td class="text-end">{{ formatAmount(item.lineTotal) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <ng-template #invoiceEmpty>
+          <div class="card-body invoice-empty">
+            <div class="empty-icon">
+              <i class="bi bi-receipt-cutoff"></i>
+            </div>
+            <h5 class="mt-3 mb-2">No invoice generated yet</h5>
+            <p class="text-muted mb-4">
+              Generate an invoice to unlock billing details and payment processing.
+            </p>
+            <button class="btn btn-primary" (click)="generateInvoiceAndView()" [disabled]="!canGenerateInvoice()">
+              <i class="bi bi-file-earmark-plus me-1"></i>
+              Generate Invoice
+            </button>
+          </div>
+        </ng-template>
+
+        <ng-template #noInvoiceItems>
+          <div class="text-muted small">No invoice items available.</div>
+        </ng-template>
+      </div>
+
+      <div class="card details-card mb-4" *ngIf="shipment as currentShipment">
+        <div class="card-header">
+          <p class="eyebrow mb-1">Shipment</p>
+          <h5 class="mb-0">{{ currentShipment.shipmentCode }}</h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="detail-tile">
+                <small class="text-muted">Shipment Status</small>
+                <div>
+                  <span class="badge" [ngClass]="getStatusBadgeClass(currentShipment.shipmentStatus)">
+                    {{ formatStatus(currentShipment.shipmentStatus) }}
+                  </span>
+                </div>
+                <small class="text-muted d-block mt-3">Courier</small>
+                <div class="fw-semibold">{{ currentShipment.courierName || 'Not assigned' }}</div>
+                <small class="text-muted d-block mt-3">Tracking Number</small>
+                <div class="fw-semibold">{{ currentShipment.trackingNumber || 'Not assigned' }}</div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="detail-tile">
+                <small class="text-muted">Dispatch Date</small>
+                <div class="fw-semibold">{{ formatDate(currentShipment.dispatchDate) }}</div>
+                <small class="text-muted d-block mt-3">Estimated Delivery</small>
+                <div class="fw-semibold">{{ formatDate(currentShipment.estimatedDeliveryDate) }}</div>
+                <small class="text-muted d-block mt-3">Delivered Date</small>
+                <div class="fw-semibold">{{ formatDate(currentShipment.deliveredDate) }}</div>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="currentShipment.notes" class="notes-panel mt-4">
+            <small class="text-uppercase text-muted">Shipment Notes</small>
+            <p class="mb-0">{{ currentShipment.notes }}</p>
+          </div>
+
+          <div class="mt-4" *ngIf="currentShipment.items?.length">
+            <h6 class="section-title">Shipment Items</h6>
+            <div class="table-responsive">
+              <table class="table table-sm align-middle">
+                <thead>
+                  <tr>
+                    <th>Product Variant</th>
+                    <th>Variant Code</th>
+                    <th class="text-end">Quantity</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of currentShipment.items">
+                    <td>{{ item.productVariantName }}</td>
+                    <td>{{ item.variantCode }}</td>
+                    <td class="text-end">{{ item.quantity }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card details-card action-card mb-4 position-sticky">
+        <div class="card-header action-header">
+          <p class="eyebrow mb-1">Quick Actions</p>
+          <h6 class="mb-0">Order Controls</h6>
+        </div>
+        <div class="card-body">
+          <div class="d-grid gap-2">
+            <button
+              class="btn btn-primary"
+              *ngIf="!invoice"
+              (click)="generateInvoiceAndView()"
+              [disabled]="!canGenerateInvoice()">
+              <i class="bi bi-file-earmark-plus me-1"></i>
+              Generate Invoice
+            </button>
+
+            <button
+              class="btn btn-outline-primary"
+              *ngIf="invoice"
+              (click)="viewInvoice()">
+              <i class="bi bi-eye me-1"></i>
+              View Invoice
+            </button>
+
+            <a
+              class="btn btn-outline-dark"
+              *ngIf="getInvoicePrintRoute() as printRoute"
+              [routerLink]="printRoute">
+              <i class="bi bi-printer me-1"></i>
+              Print Invoice
+            </a>
+
+            <button
+              class="btn btn-outline-secondary"
+              (click)="refreshOrder()">
+              <i class="bi bi-arrow-clockwise me-1"></i>
+              Refresh Details
+            </button>
+
+            <button
+              class="btn btn-success"
+              *ngIf="canConfirmOrder()"
+              (click)="confirmOrder()">
+              <i class="bi bi-check2-circle me-1"></i>
+              Confirm Order
+            </button>
+
+            <button
+              class="btn btn-outline-danger"
+              *ngIf="canCancelOrder()"
+              (click)="cancelOrder()">
+              <i class="bi bi-x-circle me-1"></i>
+              Cancel Order
+            </button>
+          </div>
+
+          <div class="summary-note mt-4">
+            <small class="text-muted text-uppercase">Current Status</small>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+              <span class="badge" [ngClass]="getStatusBadgeClass(getOrderStatus())">
+                {{ formatStatus(getOrderStatus()) }}
+              </span>
+              <span class="badge" [ngClass]="getStatusBadgeClass(getFinancialStatus())">
+                {{ formatStatus(getFinancialStatus()) }}
+              </span>
+              <span class="badge" [ngClass]="getStatusBadgeClass(getShipmentStatus())">
+                {{ formatStatus(getShipmentStatus()) }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

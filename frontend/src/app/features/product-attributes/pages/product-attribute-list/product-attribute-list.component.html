@@ -1,0 +1,35 @@
+<app-page-header
+  title="Product Attribute Management"
+  subtitle="Control reusable variant-defining attribute masters for products and variants."
+  actionLabel="Add Attribute"
+  actionRoute="/admin/product-attributes/create">
+</app-page-header>
+
+<div class="card admin-card">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Attribute</th>
+            <th>Input Type</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let attribute of attributes">
+            <td>{{ attribute.attributeCode }}</td>
+            <td>{{ attribute.attributeName }}</td>
+            <td>{{ attribute.inputType }}</td>
+            <td><span class="badge bg-success-subtle text-success">{{ attribute.status }}</span></td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-primary" [routerLink]="['/admin/product-attributes/edit', attribute.id]">Edit</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

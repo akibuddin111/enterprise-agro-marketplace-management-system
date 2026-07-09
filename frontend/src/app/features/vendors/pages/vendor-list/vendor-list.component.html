@@ -1,0 +1,25 @@
+<div class="enterprise-list"><section class="directory-panel">
+  <div class="directory-toolbar">
+    <div class="toolbar-heading"><span class="toolbar-icon"><i class="bi bi-shop"></i></span><div><h2>Vendor Directory</h2><p>{{ filteredVendors.length }} vendors displayed</p></div></div>
+    <div class="filter-group">
+      <label class="search-field"><i class="bi bi-search"></i><input [(ngModel)]="searchTerm" placeholder="Search vendor, company or contact"></label>
+      <label class="filter-select"><i class="bi bi-funnel"></i><select [(ngModel)]="selectedView" (change)="onViewFilterChange()"><option value="ALL">All vendors</option><option value="PENDING">Pending</option><option value="ACTIVE">Active</option><option value="REJECTED">Rejected</option><option value="SUSPENDED">Suspended</option><option value="DELETED">Deleted</option></select></label>
+      <a class="toolbar-button" routerLink="../approval-queue"><i class="bi bi-patch-check"></i> Approvals</a>
+      <a class="toolbar-button" routerLink="../document-review"><i class="bi bi-file-earmark-check"></i> Documents</a>
+      <button class="toolbar-button" (click)="loadVendors()"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+      <a class="toolbar-add" routerLink="/admin/vendors/create"><i class="bi bi-plus-circle-fill"></i> Add Vendor</a>
+    </div>
+  </div>
+  <div class="table-responsive" *ngIf="filteredVendors.length"><table class="data-table"><thead><tr><th>Vendor identity</th><th>Company</th><th>Primary contact</th><th>Onboarding</th><th>Approval</th><th>Lifecycle</th><th>Actions</th></tr></thead><tbody>
+    <tr *ngFor="let vendor of filteredVendors">
+      <td><div class="identity"><span class="identity-icon">{{ getInitials(vendor.vendorName) }}</span><div><strong>{{ vendor.vendorName }}</strong><small>{{ vendor.vendorCode }}</small></div></div></td>
+      <td>{{ vendor.companyName || 'Unassigned' }}</td>
+      <td><div class="contact"><strong>{{ vendor.contactPersonName || 'No contact' }}</strong><span><i class="bi bi-envelope"></i>{{ vendor.contactPersonEmail || 'No email' }}</span><span><i class="bi bi-telephone"></i>{{ vendor.contactPersonPhone || 'No phone' }}</span></div></td>
+      <td><span class="pill blue">{{ formatStatus(vendor.onboardingStatus) }}</span></td>
+      <td><div class="position-relative"><button class="status" [ngClass]="vendor.approvalStatus.toLowerCase()" (click)="toggleApprovalDropdown(vendor.id)">{{ formatStatus(vendor.approvalStatus) }} <i class="bi bi-chevron-down"></i></button><div *ngIf="openDropdownId === vendor.id" class="approval-menu"><button *ngIf="canApprove(vendor)" (click)="approveVendor(vendor)">Approve</button><button *ngIf="canReject(vendor)" (click)="rejectVendor(vendor)">Reject</button><button *ngIf="canSuspend(vendor)" (click)="suspendVendor(vendor)">Suspend</button></div></div></td>
+      <td><span class="status" [ngClass]="vendor.lifecycleStatus.toLowerCase()">{{ formatStatus(vendor.lifecycleStatus) }}</span></td>
+      <td><div class="actions"><a class="action secondary" [routerLink]="['../details',vendor.id]"><i class="bi bi-eye"></i></a><a class="action" [routerLink]="['/admin/vendors/edit',vendor.id]"><i class="bi bi-pencil"></i></a><button *ngIf="selectedView!=='DELETED'" class="action danger" (click)="deleteVendor(vendor)"><i class="bi bi-trash"></i></button><button *ngIf="selectedView==='DELETED'" class="action secondary" (click)="restoreVendor(vendor)"><i class="bi bi-arrow-clockwise"></i></button></div></td>
+    </tr>
+  </tbody></table></div>
+  <div class="empty" *ngIf="!filteredVendors.length"><i class="bi bi-shop"></i><h3>No vendors found</h3></div>
+</section></div>

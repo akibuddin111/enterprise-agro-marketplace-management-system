@@ -1,0 +1,117 @@
+<div class="permission-form-page">
+  <section class="form-shell">
+    <header class="form-header">
+      <div class="header-copy">
+        <span class="header-icon">
+          <i class="bi" [ngClass]="isEditMode ? 'bi-key-fill' : 'bi-key'"></i>
+        </span>
+        <div>
+          <span class="header-kicker">ACCESS CONTROL</span>
+          <h1>{{ isEditMode ? 'Edit Permission' : 'Create Permission' }}</h1>
+          <p>{{ isEditMode ? 'Update permission identity and authorization classification.' : 'Define a new module-level permission for role assignment.' }}</p>
+        </div>
+      </div>
+      <button type="button" class="back-button" (click)="cancel()">
+        <i class="bi bi-arrow-left"></i> Back to permissions
+      </button>
+    </header>
+
+    <div class="error-message" *ngIf="errorMessage">
+      <i class="bi bi-exclamation-octagon-fill"></i>
+      <span>{{ errorMessage }}</span>
+    </div>
+
+    <section class="form-content">
+      <div class="section-title">
+        <div>
+          <span>Permission details</span>
+          <h2>Authorization rule information</h2>
+        </div>
+        <span class="required-note"><i class="bi bi-shield-check"></i> IAM configuration</span>
+      </div>
+
+      <div class="form-grid">
+        <div class="field-group">
+          <label for="permissionCode">Permission Code</label>
+          <div class="field-control">
+            <i class="bi bi-upc-scan"></i>
+            <input
+              id="permissionCode"
+              type="text"
+              [(ngModel)]="permission.code"
+              name="code"
+              placeholder="e.g. ORDERS_APPROVE" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="permissionName">Permission Name</label>
+          <div class="field-control">
+            <i class="bi bi-key"></i>
+            <input
+              id="permissionName"
+              type="text"
+              [(ngModel)]="permission.name"
+              name="name"
+              placeholder="Enter a display name" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="moduleName">Module Name</label>
+          <div class="field-control">
+            <i class="bi bi-grid"></i>
+            <input
+              id="moduleName"
+              type="text"
+              [(ngModel)]="permission.moduleName"
+              name="moduleName"
+              placeholder="e.g. Orders" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="status">Permission Status</label>
+          <div class="field-control select-control">
+            <i class="bi bi-activity"></i>
+            <select id="status" [(ngModel)]="permission.status" name="status">
+              <option value="ACTIVE">Active</option>
+              <option value="INACTIVE">Inactive</option>
+            </select>
+            <i class="bi bi-chevron-down"></i>
+          </div>
+        </div>
+
+        <div class="field-group description-field">
+          <label for="description">Description</label>
+          <div class="field-control">
+            <i class="bi bi-card-text"></i>
+            <input
+              id="description"
+              type="text"
+              [(ngModel)]="permission.description"
+              name="description"
+              placeholder="Describe what this permission allows" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-footer">
+        <div class="security-note">
+          <span><i class="bi bi-shield-lock"></i></span>
+          <div>
+            <strong>Permission security</strong>
+            <small>This permission can be assigned to roles from the Permission Matrix.</small>
+          </div>
+        </div>
+
+        <app-form-actions
+          [saveLabel]="isEditMode ? 'Update Permission' : 'Create Permission'"
+          (save)="save()"
+          (reset)="reset()"
+          (cancel)="cancel()">
+        </app-form-actions>
+      </div>
+    </section>
+  </section>
+</div>

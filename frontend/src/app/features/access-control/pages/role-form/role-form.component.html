@@ -1,0 +1,118 @@
+<div class="role-form-page">
+  <section class="form-shell">
+    <header class="form-header">
+      <div class="header-copy">
+        <span class="header-icon">
+          <i class="bi" [ngClass]="isEditMode ? 'bi-shield-gear' : 'bi-shield-plus'"></i>
+        </span>
+        <div>
+          <span class="header-kicker">ACCESS CONTROL</span>
+          <h1>{{ isEditMode ? 'Edit Access Role' : 'Create Access Role' }}</h1>
+          <p>{{ isEditMode ? 'Update role identity and platform access classification.' : 'Define a new enterprise role for platform access control.' }}</p>
+        </div>
+      </div>
+      <button type="button" class="back-button" (click)="cancel()">
+        <i class="bi bi-arrow-left"></i> Back to roles
+      </button>
+    </header>
+
+    <div class="error-message" *ngIf="errorMessage">
+      <i class="bi bi-exclamation-octagon-fill"></i>
+      <span>{{ errorMessage }}</span>
+    </div>
+
+    <section class="form-content">
+      <div class="section-title">
+        <div>
+          <span>Role details</span>
+          <h2>Access role information</h2>
+        </div>
+        <span class="required-note"><i class="bi bi-shield-check"></i> IAM configuration</span>
+      </div>
+
+      <div class="form-grid">
+        <div class="field-group">
+          <label for="roleCode">Role Code</label>
+          <div class="field-control">
+            <i class="bi bi-upc-scan"></i>
+            <input
+              id="roleCode"
+              type="text"
+              [(ngModel)]="role.code"
+              name="code"
+              placeholder="e.g. PROCUREMENT_MANAGER" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="roleName">Role Name</label>
+          <div class="field-control">
+            <i class="bi bi-person-badge"></i>
+            <input
+              id="roleName"
+              type="text"
+              [(ngModel)]="role.name"
+              name="name"
+              placeholder="Enter a display name" />
+          </div>
+        </div>
+
+        <div class="field-group description-field">
+          <label for="description">Description</label>
+          <div class="field-control">
+            <i class="bi bi-card-text"></i>
+            <input
+              id="description"
+              type="text"
+              [(ngModel)]="role.description"
+              name="description"
+              placeholder="Describe the role's responsibilities" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="status">Role Status</label>
+          <div class="field-control select-control">
+            <i class="bi bi-activity"></i>
+            <select id="status" [(ngModel)]="role.status" name="status">
+              <option value="ACTIVE">Active</option>
+              <option value="INACTIVE">Inactive</option>
+            </select>
+            <i class="bi bi-chevron-down"></i>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="systemRole">System Role</label>
+          <label class="toggle-control" for="systemRole">
+            <input
+              id="systemRole"
+              type="checkbox"
+              [(ngModel)]="role.systemRole"
+              name="systemRole" />
+            <span class="toggle-track"><span></span></span>
+            <span class="toggle-label">{{ role.systemRole ? 'Enabled' : 'Disabled' }}</span>
+            <i class="bi bi-lock-fill"></i>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-footer">
+        <div class="security-note">
+          <span><i class="bi bi-shield-lock"></i></span>
+          <div>
+            <strong>Role security</strong>
+            <small>Permissions can be assigned from the Permission Matrix after saving.</small>
+          </div>
+        </div>
+
+        <app-form-actions
+          [saveLabel]="isEditMode ? 'Update Role' : 'Create Role'"
+          (save)="save()"
+          (reset)="reset()"
+          (cancel)="cancel()">
+        </app-form-actions>
+      </div>
+    </section>
+  </section>
+</div>

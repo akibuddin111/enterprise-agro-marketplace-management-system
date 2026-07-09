@@ -1,0 +1,176 @@
+<div class="permission-directory">
+  <div class="message-banner error" *ngIf="errorMessage">
+    <i class="bi bi-exclamation-octagon-fill"></i>
+    <span>{{ errorMessage }}</span>
+    <button type="button" (click)="refreshData()">Try again</button>
+  </div>
+  <div class="message-banner warning" *ngIf="actionErrorMessage">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <span>{{ actionErrorMessage }}</span>
+  </div>
+
+  <section class="directory-panel">
+    <div class="directory-toolbar">
+      <div class="toolbar-heading">
+        <span class="toolbar-icon"><i class="bi bi-shield-lock-fill"></i></span>
+        <div>
+          <h2>Permission Matrix</h2>
+          <p>{{ filteredPermissions.length }} of {{ permissions.length }} permissions displayed</p>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label class="search-field">
+          <i class="bi bi-search"></i>
+          <input
+            type="search"
+            [(ngModel)]="searchTerm"
+            placeholder="Search code, name or module"
+            aria-label="Search permissions" />
+        </label>
+
+        <label class="filter-select">
+          <i class="bi bi-grid"></i>
+          <select [(ngModel)]="selectedModule" aria-label="Filter by module">
+            <option value="ALL">All modules</option>
+            <option *ngFor="let moduleName of moduleNames" [value]="moduleName">{{ moduleName }}</option>
+          </select>
+        </label>
+
+        <label class="filter-select">
+          <i class="bi bi-activity"></i>
+          <select [(ngModel)]="selectedStatus" aria-label="Filter by status">
+            <option value="ALL">All statuses</option>
+            <option value="ACTIVE">Active</option>
+            <option value="INACTIVE">Inactive</option>
+          </select>
+        </label>
+
+        <button type="button" class="clear-button" *ngIf="hasActiveFilters" (click)="clearFilters()">
+          <i class="bi bi-x-circle"></i> Clear
+        </button>
+
+        <button type="button" class="toolbar-refresh" (click)="refreshData()" [disabled]="loading">
+          <i class="bi bi-arrow-clockwise" [class.spinning]="loading"></i> Refresh
+        </button>
+
+        <a class="toolbar-add" routerLink="/admin/access-control/permissions/create">
+          <i class="bi bi-plus-circle-fill"></i> Add Permission
+        </a>
+      </div>
+    </div>
+
+    <div class="loading-state" *ngIf="loading">
+      <span class="loading-spinner"></span>
+      <strong>Loading permission catalog</strong>
+      <p>Synchronizing permissions and role assignments...</p>
+    </div>
+
+    <div class="table-responsive" *ngIf="!loading && filteredPermissions.length">
+      <table class="permission-table">
+        <thead>
+          <tr>
+            <th>Permission identity</th>
+            <th>Module</th>
+            <th>Description</th>
+            <th>Assigned roles</th>
+            <th>Status</th>
+            <th class="actions-column">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let permission of filteredPermissions; trackBy: trackByPermissionId">
+            <td>
+              <div class="permission-identity">
+                <span class="permission-icon" [ngClass]="'module-' + getModuleClass(permission.moduleName)">
+                  <i class="bi" [ngClass]="getModuleIcon(permission.moduleName)"></i>
+                </span>
+                <div>
+                  <strong>{{ permission.name }}</strong>
+                  <span>{{ permission.code }}</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="module-badge" [ngClass]="'module-' + getModuleClass(permission.moduleName)">
+                <i class="bi bi-grid"></i>{{ permission.moduleName }}
+              </span>
+            </td>
+            <td>
+              <p class="description-cell">{{ permission.description || 'No description provided' }}</p>
+            </td>
+            <td>
+              <div class="role-stack">
+                <div class="role-list" *ngIf="getAssignments(permission.id).length; else noAssignments">
+                  <span class="role-chip" *ngFor="let assignment of getAssignments(permission.id)">
+                    <i class="bi bi-shield-check"></i>
+                    {{ assignment.roleCode }}
+                    <button
+                      type="button"
+                      title="Remove role assignment"
+                      [disabled]="removingAssignmentId === assignment.id"
+                      (click)="removeRolePermission(assignment.id)">
+                      <i class="bi" [ngClass]="removingAssignmentId === assignment.id ? 'bi-hourglass-split' : 'bi-x'"></i>
+                    </button>
+                  </span>
+                </div>
+                <ng-template #noAssignments>
+                  <span class="no-role"><i class="bi bi-shield-exclamation"></i> No roles assigned</span>
+                </ng-template>
+
+                <div class="role-assigner" *ngIf="getAvailableRoles(permission.id).length">
+                  <select
+                    [ngModel]="selectedRoleIds[permission.id]"
+                    (ngModelChange)="selectedRoleIds[permission.id] = $event"
+                    aria-label="Select role to assign">
+                    <option [ngValue]="null">Add a role...</option>
+                    <option *ngFor="let role of getAvailableRoles(permission.id)" [ngValue]="role.id">
+                      {{ role.code }}
+                    </option>
+                  </select>
+                  <button
+                    type="button"
+                    [disabled]="!selectedRoleIds[permission.id] || assigningPermissionId === permission.id"
+                    (click)="assignRole(permission.id)">
+                    <i class="bi" [ngClass]="assigningPermissionId === permission.id ? 'bi-hourglass-split' : 'bi-plus-lg'"></i>
+                  </button>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="status-badge" [ngClass]="'status-' + permission.status.toLowerCase()">
+                <span></span>{{ getStatusLabel(permission.status) }}
+              </span>
+            </td>
+            <td class="actions-column">
+              <div class="row-actions">
+                <a
+                  class="edit-button"
+                  [routerLink]="['/admin/access-control/permissions/edit', permission.id]">
+                  <i class="bi bi-pencil-square"></i> Edit
+                </a>
+                <button
+                  type="button"
+                  class="delete-button"
+                  [disabled]="!canDeletePermission(permission.id) || deletingPermissionId === permission.id"
+                  [title]="getDeleteHint(permission.id)"
+                  (click)="deletePermission(permission)">
+                  <i class="bi" [ngClass]="deletingPermissionId === permission.id ? 'bi-hourglass-split' : 'bi-trash3'"></i>
+                  Delete
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="empty-state" *ngIf="!loading && !filteredPermissions.length">
+      <span><i class="bi bi-shield-slash"></i></span>
+      <h3>{{ permissions.length ? 'No permissions match your filters' : 'No permissions found' }}</h3>
+      <p>{{ permissions.length ? 'Adjust or clear the current search filters.' : 'Create the first permission for your access-control catalog.' }}</p>
+      <button type="button" *ngIf="permissions.length" (click)="clearFilters()">Clear filters</button>
+      <a *ngIf="!permissions.length" routerLink="/admin/access-control/permissions/create">Add first permission</a>
+    </div>
+  </section>
+</div>

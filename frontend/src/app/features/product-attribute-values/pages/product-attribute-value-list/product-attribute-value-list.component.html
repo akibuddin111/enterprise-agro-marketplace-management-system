@@ -1,0 +1,37 @@
+<app-page-header
+  title="Product Attribute Value Management"
+  subtitle="Maintain approved selectable values for variant-driving product attributes."
+  actionLabel="Add Attribute Value"
+  actionRoute="/admin/product-attribute-values/create">
+</app-page-header>
+
+<div class="card admin-card">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Attribute</th>
+            <th>Value</th>
+            <th>Sort Order</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let attributeValue of attributeValues">
+            <td>{{ attributeValue.attributeValueCode }}</td>
+            <td>{{ attributeValue.attributeName || attributeValue.attributeId }}</td>
+            <td>{{ attributeValue.value }}</td>
+            <td>{{ attributeValue.sortOrder }}</td>
+            <td><span class="badge bg-success-subtle text-success">{{ attributeValue.status }}</span></td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-primary" [routerLink]="['/admin/product-attribute-values/edit', attributeValue.id]">Edit</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,46 @@
+<app-page-header
+  title="Variant Attribute Mapping"
+  subtitle="Map approved attribute values to the selected product variant.">
+</app-page-header>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card form-card">
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Attribute</label>
+            <select class="form-select" [(ngModel)]="draft.attributeId" name="attributeId">
+              <option [ngValue]="undefined">Select Attribute</option>
+              <option *ngFor="let attribute of attributes" [ngValue]="attribute.id">{{ attribute.attributeName }}</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Attribute Value</label>
+            <select class="form-select" [(ngModel)]="draft.attributeValueId" name="attributeValueId">
+              <option [ngValue]="undefined">Select Value</option>
+              <option *ngFor="let value of attributeValues" [ngValue]="value.id">{{ value.value }}</option>
+            </select>
+          </div>
+        </div>
+
+        <app-form-actions (save)="save()" (reset)="reset()" (cancel)="cancel()"></app-form-actions>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card admin-card">
+      <div class="card-body">
+        <h6 class="mb-3">Current Variant Mappings</h6>
+        <div *ngFor="let mapping of mappings" class="mapping-row">
+          <div>
+            <strong>{{ mapping.attributeName || mapping.attributeId }}</strong>
+            <div class="small text-muted">{{ mapping.attributeValue || mapping.attributeValueId }}</div>
+          </div>
+          <span class="badge bg-secondary-subtle text-secondary">Variant {{ mapping.variantCode || mapping.variantId }}</span>
+        </div>
+        <div *ngIf="mappings.length === 0" class="text-muted">No attribute mappings exist for this variant yet.</div>
+      </div>
+    </div>
+  </div>
+</div>

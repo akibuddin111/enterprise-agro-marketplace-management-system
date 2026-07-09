@@ -1,0 +1,201 @@
+<div class="about-page">
+  <!-- Header -->
+  <header class="page-header">
+    <div class="container">
+      <nav class="navbar">
+        <div class="nav-brand" (click)="navigateToHome()" style="cursor: pointer;">
+          <i class="bi bi-flower3"></i>
+          <span>KrishiSheba</span>
+        </div>
+        <div class="nav-links">
+          <a (click)="navigateToHome()">Home</a>
+          <a class="active">About</a>
+          <a (click)="navigateToContact()">Contact</a>
+          <button (click)="navigateToRegister()" class="btn-register">Register</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="container">
+      <h1>About KrishiSheba</h1>
+      <p class="subtitle">Empowering the Agricultural Ecosystem Through Digital Innovation</p>
+    </div>
+  </section>
+
+  <!-- Mission Section -->
+  <section class="mission-section">
+    <div class="container">
+      <div class="section-content">
+        <div class="text-content">
+          <h2>Our Mission</h2>
+          <p>To bridge the gap between agricultural suppliers and buyers through a secure, efficient, and transparent B2B marketplace that drives growth and sustainability in the agricultural sector.</p>
+        </div>
+        <div class="icon-content">
+          <i class="bi bi-gear-fill"></i>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- What We Offer -->
+  <section class="offerings-section">
+    <div class="container">
+      <h2>What We Offer</h2>
+      <div class="offerings-grid">
+        <div class="offering-card">
+          <div class="offering-number">01</div>
+          <h3>Comprehensive Platform</h3>
+          <p>End-to-end solution for product cataloging, quotations, orders, inventory, and logistics management specifically designed for the agricultural industry.</p>
+        </div>
+        <div class="offering-card">
+          <div class="offering-number">02</div>
+          <h3>Role-Based Access</h3>
+          <p>Tailored experiences for suppliers, buyers, and administrators with appropriate permissions and workflows for each user type.</p>
+        </div>
+        <div class="offering-card">
+          <div class="offering-number">03</div>
+          <h3>Secure & Scalable</h3>
+          <p>Enterprise-grade security with role-based access control, audit trails, and scalable architecture to grow with your business.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Key Features -->
+  <section class="features-section">
+    <div class="container">
+      <h2>Platform Capabilities</h2>
+      <div class="features-list">
+        <div class="feature-item">
+          <div class="feature-icon">
+            <i class="bi bi-box-seam-fill"></i>
+          </div>
+          <div class="feature-text">
+            <h3>Product & Catalog Management</h3>
+            <p>Advanced catalog management with support for variants, attributes, media, and comprehensive product information tailored for agricultural products.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">
+            <i class="bi bi-file-earmark-text-fill"></i>
+          </div>
+          <div class="feature-text">
+            <h3>Quotation & RFQ System</h3>
+            <p>Streamlined request for quotation process with price negotiations, automated quote generation, and comparison tools.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">
+            <i class="bi bi-bag-check-fill"></i>
+          </div>
+          <div class="feature-text">
+            <h3>Order Management</h3>
+            <p>Complete order lifecycle management from creation to delivery with status tracking, approval workflows, and comprehensive documentation.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">
+            <i class="bi bi-truck"></i>
+          </div>
+          <div class="feature-text">
+            <h3>Logistics & Shipping</h3>
+            <p>Integrated shipment management with real-time tracking, delivery confirmation, and carrier integration capabilities.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">
+            <i class="bi bi-cash-coin"></i>
+          </div>
+          <div class="feature-text">
+            <h3>Financial Management</h3>
+            <p>Comprehensive invoicing, payment processing, financial reconciliation, and multi-currency support for seamless transactions.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">
+            <i class="bi bi-shield-lock-fill"></i>
+          </div>
+          <div class="feature-text">
+            <h3>Security & Compliance</h3>
+            <p>Enterprise-grade security with role-based access control, audit trails, data encryption, and regulatory compliance features.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Choose Us -->
+  <section class="why-choose-section">
+    <div class="container">
+      <h2>Why Choose KrishiSheba?</h2>
+      <div class="benefits-grid">
+        <div class="benefit-card">
+          <i class="bi bi-check-circle-fill"></i>
+          <h3>Agriculture-Focused</h3>
+          <p>Designed specifically for the agricultural industry with features tailored to unique farming and agribusiness needs.</p>
+        </div>
+        <div class="benefit-card">
+          <i class="bi bi-check-circle-fill"></i>
+          <h3>Enterprise Ready</h3>
+          <p>Scalable architecture and advanced features capable of handling high-volume transactions and complex business operations.</p>
+        </div>
+        <div class="benefit-card">
+          <i class="bi bi-check-circle-fill"></i>
+          <h3>User-Friendly</h3>
+          <p>Intuitive interface designed for users of all technical levels with comprehensive support and documentation.</p>
+        </div>
+        <div class="benefit-card">
+          <i class="bi bi-check-circle-fill"></i>
+          <h3>Secure Platform</h3>
+          <p>Bank-grade security measures protect your data and transactions with advanced encryption and access controls.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta-section">
+    <div class="container">
+      <h2>Ready to Transform Your Agricultural Business?</h2>
+      <p>Join the platform that's revolutionizing B2B agricultural commerce.</p>
+      <div class="cta-actions">
+        <button (click)="navigateToRegister()" class="btn-primary">Get Started Now</button>
+        <button (click)="navigateToContact()" class="btn-secondary">Contact Us</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="page-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <i class="bi bi-flower3"></i>
+          <div>
+            <h4>KrishiSheba</h4>
+            <p>Enterprise Agro-Marketplace</p>
+          </div>
+        </div>
+        <div class="footer-links">
+          <div class="footer-column">
+            <h5>Platform</h5>
+            <a (click)="navigateToHome()">Home</a>
+            <a class="active">About</a>
+            <a (click)="navigateToContact()">Contact</a>
+          </div>
+          <div class="footer-column">
+            <h5>Legal</h5>
+            <a href="#">Privacy Policy</a>
+            <a href="#">Terms of Service</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 KrishiSheba. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+</div>

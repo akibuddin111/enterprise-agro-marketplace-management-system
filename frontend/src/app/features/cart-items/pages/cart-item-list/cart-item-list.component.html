@@ -1,0 +1,35 @@
+<app-page-header
+  title="Cart Items"
+  subtitle="Manage line items within the selected procurement cart."
+  actionLabel="Add Cart Item"
+  [actionRoute]="cartId ? '/cart-items/create/' + cartId : undefined">
+</app-page-header>
+
+<div class="card admin-card">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Variant</th>
+            <th>Quantity</th>
+            <th>Unit Price</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of items">
+            <td>{{ item.productName || item.productId }}</td>
+            <td>{{ item.variantCode || item.variantId }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>{{ item.unitPrice | number: '1.0-2' }}</td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-primary" [routerLink]="['/admin/cart-items/edit', item.id]">Edit</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

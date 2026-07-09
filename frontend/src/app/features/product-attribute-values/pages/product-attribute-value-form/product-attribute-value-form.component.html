@@ -1,0 +1,37 @@
+<app-page-header
+  [title]="isEditMode ? 'Edit Product Attribute Value' : 'Create Product Attribute Value'"
+  subtitle="Configure selectable attribute values used by the product variant engine.">
+</app-page-header>
+
+<div class="card form-card">
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Attribute Value Code</label>
+        <input class="form-control" [(ngModel)]="attributeValue.attributeValueCode" name="attributeValueCode" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Attribute ID</label>
+        <input class="form-control" type="number" [(ngModel)]="attributeValue.attributeId" name="attributeId" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Sort Order</label>
+        <input class="form-control" type="number" [(ngModel)]="attributeValue.sortOrder" name="sortOrder" />
+      </div>
+      <div class="col-md-8">
+        <label class="form-label">Value</label>
+        <input class="form-control" [(ngModel)]="attributeValue.value" name="value" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Status</label>
+        <select class="form-select" [(ngModel)]="attributeValue.status" name="status">
+          <option value="ACTIVE">ACTIVE</option>
+          <option value="INACTIVE">INACTIVE</option>
+          <option value="SUSPENDED">SUSPENDED</option>
+        </select>
+      </div>
+    </div>
+
+    <app-form-actions (save)="save()" (reset)="reset()" (cancel)="cancel()"></app-form-actions>
+  </div>
+</div>

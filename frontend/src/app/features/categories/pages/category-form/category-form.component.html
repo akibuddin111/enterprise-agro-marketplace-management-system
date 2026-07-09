@@ -1,0 +1,90 @@
+<div class="entity-form-page">
+  <section class="form-shell">
+    <header class="form-header">
+      <div class="header-copy">
+        <span class="header-icon"><i class="fas fa-seedling"></i></span>
+        <div>
+          <span class="header-kicker">Catalog Structure</span>
+          <h1>{{ isEditMode ? 'Edit Category' : 'Create Category' }}</h1>
+          <p>Maintain approval-ready categories for the agro marketplace.</p>
+        </div>
+      </div>
+      <button type="button" class="back-button" (click)="cancel()">
+        <i class="fas fa-arrow-left"></i> Back to Categories
+      </button>
+    </header>
+
+    <div class="form-content">
+      <div class="section-title">
+        <div>
+          <span>Category Master</span>
+          <h2>Category information</h2>
+        </div>
+        <small class="required-note">Use a unique code and URL slug.</small>
+      </div>
+
+      <div class="form-grid">
+        <div class="field-group">
+          <label>Category Code</label>
+          <div class="field-control"><i class="fas fa-barcode"></i><input [(ngModel)]="category.categoryCode" name="categoryCode" /></div>
+        </div>
+        <div class="field-group">
+          <label>Name</label>
+          <div class="field-control"><i class="fas fa-tag"></i><input [(ngModel)]="category.name" name="name" /></div>
+        </div>
+        <div class="field-group">
+          <label>Slug</label>
+          <div class="field-control"><i class="fas fa-link"></i><input [(ngModel)]="category.slug" name="slug" /></div>
+        </div>
+        <div class="field-group">
+          <label>Image URL</label>
+          <div class="field-control"><i class="fas fa-image"></i><input [(ngModel)]="category.imageUrl" name="imageUrl" /></div>
+        </div>
+        <div class="field-group">
+          <label>Sort Order</label>
+          <div class="field-control"><i class="fas fa-sort-numeric-down"></i><input type="number" [(ngModel)]="category.sortOrder" name="sortOrder" /></div>
+        </div>
+        <div class="field-group">
+          <label>Approval Status</label>
+          <div class="field-control select-control">
+            <i class="fas fa-clipboard-check"></i>
+            <select [(ngModel)]="category.approvalStatus" name="approvalStatus">
+              <option value="PENDING">PENDING</option>
+              <option value="UNDER_REVIEW">UNDER_REVIEW</option>
+              <option value="APPROVED">APPROVED</option>
+              <option value="REJECTED">REJECTED</option>
+            </select>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Status</label>
+          <div class="field-control select-control">
+            <i class="fas fa-toggle-on"></i>
+            <select [(ngModel)]="category.status" name="status">
+              <option value="ACTIVE">ACTIVE</option>
+              <option value="INACTIVE">INACTIVE</option>
+              <option value="SUSPENDED">SUSPENDED</option>
+            </select>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+        </div>
+        <div class="field-group full-width">
+          <label>Description</label>
+          <div class="field-control textarea-control">
+            <i class="fas fa-align-left"></i>
+            <textarea rows="2" [(ngModel)]="category.description" name="description"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <footer class="form-footer">
+        <div class="security-note">
+          <span><i class="fas fa-layer-group"></i></span>
+          <div><strong>Catalog governance</strong><small>Category changes flow into product classification.</small></div>
+        </div>
+        <app-form-actions (save)="save()" (reset)="reset()" (cancel)="cancel()"></app-form-actions>
+      </footer>
+    </div>
+  </section>
+</div>

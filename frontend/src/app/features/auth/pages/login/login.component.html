@@ -1,0 +1,34 @@
+<div class="auth-shell">
+  <div class="auth-card">
+    <div class="auth-copy">
+      <span class="eyebrow">KrishiSheba Platform Access</span>
+      <h1>Enterprise B2B Agro Marketplace Control Panel</h1>
+      <p>
+        Sign in to manage companies, vendors, catalog, inventory, quotations, orders, invoices, and
+        workflow approvals.
+      </p>
+    </div>
+
+    <form class="auth-form" (ngSubmit)="signIn()">
+      <div class="alert alert-danger" *ngIf="errorMessage">{{ errorMessage }}</div>
+      <div class="mb-3">
+        <label class="form-label">Sign in as</label>
+        <select class="form-select" [(ngModel)]="selectedRoleKey" name="selectedRoleKey">
+          <option *ngFor="let profile of loginProfiles" [value]="profile.roleKey">
+            {{ profile.displayName }} - {{ profile.roleLabel }}
+          </option>
+        </select>
+      </div>
+
+      <div class="alert alert-light border small mb-3" *ngIf="loginProfiles.length">
+        <div class="fw-semibold">{{ selectedProfile?.email }}</div>
+        <div>{{ selectedProfile?.description }}</div>
+      </div>
+
+      <div class="auth-actions">
+        <button type="submit" class="btn btn-success">Sign In</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="resetForm()">Reset</button>
+      </div>
+    </form>
+  </div>
+</div>

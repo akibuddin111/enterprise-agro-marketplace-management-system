@@ -1,0 +1,144 @@
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h2 class="h4 mb-1">Product Approvals</h2>
+          <p class="text-muted mb-0">Review and approve supplier product requests</p>
+        </div>
+        <button class="btn btn-outline-primary" (click)="loadPendingProducts()">
+          <i class="bi bi-arrow-clockwise"></i> Refresh
+        </button>
+      </div>
+
+      <!-- Stats -->
+      <div class="row mb-4">
+        <div class="col-md-3">
+          <div class="card border-primary">
+            <div class="card-body text-center">
+              <h6 class="card-subtitle mb-2 text-muted">Pending</h6>
+              <h3 class="card-title text-primary mb-0">{{ pendingCount }}</h3>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card border-success">
+            <div class="card-body text-center">
+              <h6 class="card-subtitle mb-2 text-muted">Approved</h6>
+              <h3 class="card-title text-success mb-0">{{ approvedCount }}</h3>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card border-danger">
+            <div class="card-body text-center">
+              <h6 class="card-subtitle mb-2 text-muted">Rejected</h6>
+              <h3 class="card-title text-danger mb-0">{{ rejectedCount }}</h3>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card border-info">
+            <div class="card-body text-center">
+              <h6 class="card-subtitle mb-2 text-muted">Total</h6>
+              <h3 class="card-title text-info mb-0">{{ totalCount }}</h3>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Tabs -->
+      <ul class="nav nav-tabs mb-3">
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="currentFilter === 'PENDING'" (click)="setFilter('PENDING')">
+            Pending ({{ pendingCount }})
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="currentFilter === 'APPROVED'" (click)="setFilter('APPROVED')">
+            Approved ({{ approvedCount }})
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="currentFilter === 'REJECTED'" (click)="setFilter('REJECTED')">
+            Rejected ({{ rejectedCount }})
+          </a>
+        </li>
+      </ul>
+
+      <!-- Products Table -->
+      <div class="card">
+        <div class="card-body p-0">
+          <div *ngIf="loading" class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+          </div>
+
+          <div *ngIf="!loading && filteredProducts.length === 0" class="text-center py-5">
+            <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+            <p class="text-muted mt-3">No products found</p>
+          </div>
+
+          <div class="table-responsive" *ngIf="!loading && filteredProducts.length > 0">
+            <table class="table table-hover mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Product Code</th>
+                  <th>Product Name</th>
+                  <th>Category</th>
+                  <th>Brand</th>
+                  <th>Price</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let product of filteredProducts">
+                  <td><code>{{ product.productCode }}</code></td>
+                  <td>
+                    <strong>{{ product.productName }}</strong><br>
+                    <small class="text-muted">{{ product.shortDescription }}</small>
+                  </td>
+                  <td>{{ product.categoryName || 'N/A' }}</td>
+                  <td>{{ product.brandName || 'N/A' }}</td>
+                  <td>৳{{ product.pricePerUnit || 0 }} / {{ product.unitName || 'unit' }}</td>
+                  <td>
+                    <span class="badge"
+                          [class.bg-warning]="product.approvalStatus === 'PENDING'"
+                          [class.bg-success]="product.approvalStatus === 'APPROVED'"
+                          [class.bg-danger]="product.approvalStatus === 'REJECTED'">
+                      {{ product.approvalStatus }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="btn-group btn-group-sm" role="group">
+                      <button *ngIf="product.approvalStatus === 'PENDING' && product.id"
+                              class="btn btn-success"
+                              (click)="approveProduct(product.id)"
+                              [disabled]="processing">
+                        <i class="bi bi-check-circle"></i> Approve
+                      </button>
+                      <button *ngIf="product.approvalStatus === 'PENDING' && product.id"
+                              class="btn btn-danger"
+                              (click)="rejectProduct(product.id)"
+                              [disabled]="processing">
+                        <i class="bi bi-x-circle"></i> Reject
+                      </button>
+                      <button class="btn btn-outline-primary"
+                              *ngIf="product.id"
+                              (click)="viewProduct(product.id)"
+                              [disabled]="processing">
+                        <i class="bi bi-eye"></i> View
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

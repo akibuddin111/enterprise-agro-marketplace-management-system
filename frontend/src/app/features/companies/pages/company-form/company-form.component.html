@@ -1,0 +1,178 @@
+<div class="company-form-page">
+  <section class="form-shell">
+    <header class="form-header">
+      <div class="header-copy">
+        <span class="header-icon">
+          <i class="bi" [ngClass]="isEditMode ? 'bi-building-gear' : 'bi-building-add'"></i>
+        </span>
+        <div>
+          <span class="header-kicker">COMPANY MANAGEMENT</span>
+          <h1>{{ isEditMode ? 'Edit Company' : 'Create Company' }}</h1>
+          <p>{{ isEditMode ? 'Update organization, compliance, and contact information.' : 'Add a buyer, vendor, or platform organization.' }}</p>
+        </div>
+      </div>
+      <button type="button" class="back-button" (click)="cancel()">
+        <i class="bi bi-arrow-left"></i> Back to companies
+      </button>
+    </header>
+
+    <section class="form-content">
+      <div class="section-title">
+        <div>
+          <span>Company details</span>
+          <h2>Organization master information</h2>
+        </div>
+        <span class="required-note"><i class="bi bi-buildings"></i> Enterprise profile</span>
+      </div>
+
+      <div class="form-grid">
+        <div class="field-group">
+          <label for="companyCode">Company Code</label>
+          <div class="field-control">
+            <i class="bi bi-upc-scan"></i>
+            <input
+              id="companyCode"
+              type="text"
+              [(ngModel)]="company.companyCode"
+              name="companyCode"
+              placeholder="e.g. COM-00001" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="companyName">Company Name</label>
+          <div class="field-control">
+            <i class="bi bi-buildings"></i>
+            <input
+              id="companyName"
+              type="text"
+              [(ngModel)]="company.companyName"
+              name="companyName"
+              placeholder="Enter company name" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="companyType">Company Type</label>
+          <div class="field-control select-control">
+            <i class="bi bi-diagram-3"></i>
+            <select id="companyType" [(ngModel)]="company.companyType" name="companyType">
+              <option value="BUYER">Buyer</option>
+              <option value="VENDOR">Vendor</option>
+              <option value="PLATFORM">Platform</option>
+            </select>
+            <i class="bi bi-chevron-down"></i>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="status">Company Status</label>
+          <div class="field-control select-control">
+            <i class="bi bi-activity"></i>
+            <select id="status" [(ngModel)]="company.status" name="status">
+              <option value="ACTIVE">Active</option>
+              <option value="INACTIVE">Inactive</option>
+              <option value="SUSPENDED">Suspended</option>
+            </select>
+            <i class="bi bi-chevron-down"></i>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="email">Email Address</label>
+          <div class="field-control">
+            <i class="bi bi-envelope"></i>
+            <input
+              id="email"
+              type="email"
+              [(ngModel)]="company.email"
+              name="email"
+              placeholder="contact@company.com" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="phone">Phone Number</label>
+          <div class="field-control">
+            <i class="bi bi-telephone"></i>
+            <input
+              id="phone"
+              type="tel"
+              [(ngModel)]="company.phone"
+              name="phone"
+              placeholder="+880 1XXX-XXXXXX" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="tradeLicenseNumber">Trade License Number</label>
+          <div class="field-control">
+            <i class="bi bi-file-earmark-check"></i>
+            <input
+              id="tradeLicenseNumber"
+              type="text"
+              [(ngModel)]="company.tradeLicenseNumber"
+              name="tradeLicenseNumber"
+              placeholder="Enter trade license number" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="taxNumber">Tax Number</label>
+          <div class="field-control">
+            <i class="bi bi-receipt"></i>
+            <input
+              id="taxNumber"
+              type="text"
+              [(ngModel)]="company.taxNumber"
+              name="taxNumber"
+              placeholder="Enter tax identification number" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="city">City</label>
+          <div class="field-control">
+            <i class="bi bi-geo-alt"></i>
+            <input
+              id="city"
+              type="text"
+              [(ngModel)]="company.city"
+              name="city"
+              placeholder="Enter city" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="country">Country</label>
+          <div class="field-control">
+            <i class="bi bi-globe2"></i>
+            <input
+              id="country"
+              type="text"
+              [(ngModel)]="company.country"
+              name="country"
+              placeholder="Enter country" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-footer">
+        <div class="security-note">
+          <span><i class="bi bi-building-check"></i></span>
+          <div>
+            <strong>Organization record</strong>
+            <small>This company can be linked with buyer or vendor marketplace profiles.</small>
+          </div>
+        </div>
+
+        <app-form-actions
+          [saveLabel]="isEditMode ? 'Update Company' : 'Create Company'"
+          (save)="save()"
+          (reset)="reset()"
+          (cancel)="cancel()">
+        </app-form-actions>
+      </div>
+    </section>
+  </section>
+</div>

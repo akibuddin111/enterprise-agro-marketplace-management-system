@@ -1,0 +1,132 @@
+:host {
+  display: block;
+}
+
+.receipt-page {
+  padding: 1.5rem;
+}
+
+.receipt-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.receipt-document {
+  max-width: 210mm;
+  margin: 0 auto;
+  background: #fff;
+  border: 1px solid #dbe4ef;
+  box-shadow: 0 16px 32px rgba(15, 23, 42, 0.08);
+  padding: 18mm 16mm;
+}
+
+.receipt-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
+  border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 1rem;
+}
+
+.eyebrow {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #64748b;
+  font-weight: 700;
+}
+
+.receipt-meta {
+  min-width: 260px;
+}
+
+.receipt-meta div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid #f1f5f9;
+  padding: 0.35rem 0;
+}
+
+.receipt-meta span {
+  color: #64748b;
+}
+
+.receipt-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.receipt-card {
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 1rem;
+}
+
+.headline {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.receipt-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.receipt-table th,
+.receipt-table td {
+  padding: 0.85rem;
+  border: 1px solid #dbe4ef;
+}
+
+.receipt-table th {
+  text-align: left;
+  background: #eef4fb;
+}
+
+.receipt-table td {
+  text-align: right;
+  font-weight: 700;
+}
+
+@page {
+  size: A4;
+  margin: 10mm;
+}
+
+@media print {
+  :host ::ng-deep app-sidebar,
+  :host ::ng-deep app-header,
+  :host ::ng-deep .sidebar-overlay {
+    display: none !important;
+  }
+
+  :host ::ng-deep .main-content,
+  :host ::ng-deep .page-content,
+  :host ::ng-deep .layout-wrapper {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  .receipt-toolbar {
+    display: none !important;
+  }
+
+  .receipt-page {
+    padding: 0;
+  }
+
+  .receipt-document {
+    max-width: none;
+    margin: 0;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+  }
+}

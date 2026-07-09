@@ -1,0 +1,145 @@
+<div class="entity-form-page">
+  <section class="form-shell">
+    <header class="form-header">
+      <div class="header-copy">
+        <span class="header-icon"><i class="fas fa-shopping-basket"></i></span>
+        <div>
+          <span class="header-kicker">Buyer Management</span>
+          <h1>Create Buyer</h1>
+          <p>Register a procurement organization and its business contact.</p>
+        </div>
+      </div>
+      <button type="button" class="back-button" (click)="onCancel()">
+        <i class="fas fa-arrow-left"></i> Back to Buyers
+      </button>
+    </header>
+
+    <form class="form-content" [formGroup]="buyerForm" (ngSubmit)="onSubmit()">
+      <div class="section-title">
+        <div>
+          <span>Organization Profile</span>
+          <h2>Buyer information</h2>
+        </div>
+        <small class="required-note"><span class="required-mark">*</span> Required fields</small>
+      </div>
+
+      <div class="form-grid">
+        <div class="field-group">
+          <label>Buyer Name <span class="required-mark">*</span></label>
+          <div class="field-control" [class.invalid-control]="isFieldInvalid('buyerName')">
+            <i class="fas fa-building"></i>
+            <input type="text" formControlName="buyerName" />
+          </div>
+          <small class="field-message" *ngIf="isFieldInvalid('buyerName')">{{ getErrorMessage('buyerName') }}</small>
+        </div>
+
+        <div class="field-group">
+          <label>Buyer Type <span class="required-mark">*</span></label>
+          <div class="field-control select-control" [class.invalid-control]="isFieldInvalid('buyerType')">
+            <i class="fas fa-store"></i>
+            <select formControlName="buyerType">
+              <option *ngFor="let type of buyerTypes" [value]="type">{{ type }}</option>
+            </select>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Contact Person <span class="required-mark">*</span></label>
+          <div class="field-control" [class.invalid-control]="isFieldInvalid('contactPerson')">
+            <i class="fas fa-user"></i>
+            <input type="text" formControlName="contactPerson" />
+          </div>
+          <small class="field-message" *ngIf="isFieldInvalid('contactPerson')">{{ getErrorMessage('contactPerson') }}</small>
+        </div>
+
+        <div class="field-group">
+          <label>Phone</label>
+          <div class="field-control" [class.invalid-control]="isFieldInvalid('phone')">
+            <i class="fas fa-phone-alt"></i>
+            <input type="text" formControlName="phone" />
+          </div>
+          <small class="field-message" *ngIf="isFieldInvalid('phone')">{{ getErrorMessage('phone') }}</small>
+        </div>
+
+        <div class="field-group">
+          <label>Email</label>
+          <div class="field-control" [class.invalid-control]="isFieldInvalid('email')">
+            <i class="fas fa-envelope"></i>
+            <input type="email" formControlName="email" />
+          </div>
+          <small class="field-message" *ngIf="isFieldInvalid('email')">{{ getErrorMessage('email') }}</small>
+        </div>
+
+        <div class="field-group">
+          <label>Status <span class="required-mark">*</span></label>
+          <div class="field-control select-control">
+            <i class="fas fa-toggle-on"></i>
+            <select formControlName="status">
+              <option *ngFor="let status of buyerStatuses" [value]="status">{{ status }}</option>
+            </select>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>District</label>
+          <div class="field-control">
+            <i class="fas fa-map-marker-alt"></i>
+            <input type="text" formControlName="district" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Division</label>
+          <div class="field-control">
+            <i class="fas fa-map"></i>
+            <input type="text" formControlName="division" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Trade License No</label>
+          <div class="field-control">
+            <i class="fas fa-file-contract"></i>
+            <input type="text" formControlName="tradeLicenseNo" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>TIN No</label>
+          <div class="field-control">
+            <i class="fas fa-receipt"></i>
+            <input type="text" formControlName="tinNo" />
+          </div>
+        </div>
+
+        <div class="field-group full-width">
+          <label>Address</label>
+          <div class="field-control textarea-control">
+            <i class="fas fa-location-arrow"></i>
+            <textarea rows="2" formControlName="address"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <footer class="form-footer">
+        <div class="security-note">
+          <span><i class="fas fa-shield-alt"></i></span>
+          <div>
+            <strong>Controlled buyer onboarding</strong>
+            <small>Review the organization details before saving.</small>
+          </div>
+        </div>
+        <div class="buyer-actions">
+          <button type="submit" class="btn save-button" [disabled]="isSubmitting">
+            <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
+            {{ isSubmitting ? 'Saving...' : 'Create Buyer' }}
+          </button>
+          <button type="button" class="btn btn-outline-secondary" (click)="onReset()">Reset</button>
+          <button type="button" class="btn btn-outline-danger" (click)="onCancel()">Cancel</button>
+        </div>
+      </footer>
+    </form>
+  </section>
+</div>

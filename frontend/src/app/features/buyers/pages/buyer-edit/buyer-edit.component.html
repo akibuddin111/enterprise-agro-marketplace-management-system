@@ -1,0 +1,183 @@
+<app-page-header
+  title="Edit Buyer"
+  subtitle="Update buyer information and status."
+  actionLabel="Back to List"
+  actionRoute="/admin/buyers/list">
+</app-page-header>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card admin-card">
+      <div class="card-body">
+        <form [formGroup]="buyerForm" (ngSubmit)="onSubmit()">
+          <div class="row g-3">
+            <!-- Buyer Code (Read-only) -->
+            <div class="col-12" *ngIf="buyerCode">
+              <label class="form-label">Buyer Code</label>
+              <input type="text" class="form-control" [value]="buyerCode" disabled />
+              <small class="form-text text-muted">Buyer code is auto-generated and cannot be modified.</small>
+            </div>
+
+            <!-- Buyer Name -->
+            <div class="col-md-6">
+              <label class="form-label">Buyer Name <span class="text-danger">*</span></label>
+              <input
+                type="text"
+                class="form-control"
+                formControlName="buyerName"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('buyerName') }" />
+              <div class="invalid-feedback" *ngIf="isFieldInvalid('buyerName')">
+                {{ getErrorMessage('buyerName') }}
+              </div>
+            </div>
+
+            <!-- Buyer Type -->
+            <div class="col-md-6">
+              <label class="form-label">Buyer Type <span class="text-danger">*</span></label>
+              <select
+                class="form-select"
+                formControlName="buyerType"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('buyerType') }">
+                <option *ngFor="let type of buyerTypes" [value]="type">{{ type }}</option>
+              </select>
+              <div class="invalid-feedback" *ngIf="isFieldInvalid('buyerType')">
+                {{ getErrorMessage('buyerType') }}
+              </div>
+            </div>
+
+            <!-- Contact Person -->
+            <div class="col-md-6">
+              <label class="form-label">Contact Person <span class="text-danger">*</span></label>
+              <input
+                type="text"
+                class="form-control"
+                formControlName="contactPerson"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('contactPerson') }" />
+              <div class="invalid-feedback" *ngIf="isFieldInvalid('contactPerson')">
+                {{ getErrorMessage('contactPerson') }}
+              </div>
+            </div>
+
+            <!-- Phone -->
+            <div class="col-md-6">
+              <label class="form-label">Phone <span class="text-danger">*</span></label>
+              <input
+                type="text"
+                class="form-control"
+                formControlName="phone"
+                placeholder="+8801XXXXXXXXX"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('phone') }" />
+              <div class="invalid-feedback" *ngIf="isFieldInvalid('phone')">
+                {{ getErrorMessage('phone') }}
+              </div>
+            </div>
+
+            <!-- Email -->
+            <div class="col-md-6">
+              <label class="form-label">Email</label>
+              <input
+                type="email"
+                class="form-control"
+                formControlName="email"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('email') }" />
+              <div class="invalid-feedback" *ngIf="isFieldInvalid('email')">
+                {{ getErrorMessage('email') }}
+              </div>
+            </div>
+
+            <!-- Status -->
+            <div class="col-md-6">
+              <label class="form-label">Status <span class="text-danger">*</span></label>
+              <select
+                class="form-select"
+                formControlName="status"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('status') }">
+                <option *ngFor="let status of buyerStatuses" [value]="status">{{ status }}</option>
+              </select>
+              <div class="invalid-feedback" *ngIf="isFieldInvalid('status')">
+                {{ getErrorMessage('status') }}
+              </div>
+            </div>
+
+            <!-- Address -->
+            <div class="col-12">
+              <label class="form-label">Address</label>
+              <textarea
+                class="form-control"
+                rows="2"
+                formControlName="address"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('address') }"></textarea>
+              <div class="invalid-feedback" *ngIf="isFieldInvalid('address')">
+                {{ getErrorMessage('address') }}
+              </div>
+            </div>
+
+            <!-- District -->
+            <div class="col-md-6">
+              <label class="form-label">District</label>
+              <input
+                type="text"
+                class="form-control"
+                formControlName="district"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('district') }" />
+              <div class="invalid-feedback" *ngIf="isFieldInvalid('district')">
+                {{ getErrorMessage('district') }}
+              </div>
+            </div>
+
+            <!-- Division -->
+            <div class="col-md-6">
+              <label class="form-label">Division</label>
+              <input
+                type="text"
+                class="form-control"
+                formControlName="division"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('division') }" />
+              <div class="invalid-feedback" *ngIf="isFieldInvalid('division')">
+                {{ getErrorMessage('division') }}
+              </div>
+            </div>
+
+            <!-- Trade License No -->
+            <div class="col-md-6">
+              <label class="form-label">Trade License No</label>
+              <input
+                type="text"
+                class="form-control"
+                formControlName="tradeLicenseNo"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('tradeLicenseNo') }" />
+              <div class="invalid-feedback" *ngIf="isFieldInvalid('tradeLicenseNo')">
+                {{ getErrorMessage('tradeLicenseNo') }}
+              </div>
+            </div>
+
+            <!-- TIN No -->
+            <div class="col-md-6">
+              <label class="form-label">TIN No</label>
+              <input
+                type="text"
+                class="form-control"
+                formControlName="tinNo"
+                [ngClass]="{ 'is-invalid': isFieldInvalid('tinNo') }" />
+              <div class="invalid-feedback" *ngIf="isFieldInvalid('tinNo')">
+                {{ getErrorMessage('tinNo') }}
+              </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="col-12 mt-4">
+              <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary" [disabled]="isSubmitting">
+                  <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
+                  {{ isSubmitting ? 'Saving...' : 'Save' }}
+                </button>
+                <button type="button" class="btn btn-outline-secondary" (click)="onReset()">Reset</button>
+                <button type="button" class="btn btn-outline-danger" (click)="onCancel()">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

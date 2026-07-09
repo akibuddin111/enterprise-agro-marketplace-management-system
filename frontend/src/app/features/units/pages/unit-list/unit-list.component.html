@@ -1,0 +1,35 @@
+<app-page-header
+  title="Unit Management"
+  subtitle="Manage standardized quantity units used across product and invoice calculations."
+  actionLabel="Add Unit"
+  actionRoute="/admin/units/create">
+</app-page-header>
+
+<div class="card admin-card">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Unit</th>
+            <th>Short Name</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let unit of units">
+            <td>{{ unit.unitCode }}</td>
+            <td>{{ unit.unitName }}</td>
+            <td>{{ unit.shortName }}</td>
+            <td><span class="badge bg-success-subtle text-success">{{ unit.status }}</span></td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-primary" [routerLink]="['/admin/units/edit', unit.id]">Edit</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,10 @@
+<ng-container [ngSwitch]="authShellService.getUserType()">
+  <!-- Supplier Dashboard -->
+  <app-supplier-dashboard *ngSwitchCase="'VENDOR_ORGANIZATION'"></app-supplier-dashboard>
+
+  <!-- Buyer Dashboard -->
+  <app-buyer-dashboard *ngSwitchCase="'BUYER_COMPANY_STAFF'"></app-buyer-dashboard>
+
+  <!-- Admin Dashboard (default for both SUPER_ADMIN and ADMIN_STAFF) -->
+  <app-admin-dashboard *ngSwitchDefault></app-admin-dashboard>
+</ng-container>

@@ -1,0 +1,117 @@
+:host {
+  display: block;
+}
+
+.shipment-print-page {
+  padding: 1.5rem;
+}
+
+.shipment-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.shipment-document {
+  max-width: 210mm;
+  margin: 0 auto;
+  background: #fff;
+  border: 1px solid #dbe4ef;
+  box-shadow: 0 16px 32px rgba(15, 23, 42, 0.08);
+  padding: 18mm 16mm;
+}
+
+.shipment-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
+  border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 1rem;
+}
+
+.eyebrow {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #64748b;
+  font-weight: 700;
+}
+
+.shipment-meta {
+  min-width: 280px;
+}
+
+.shipment-meta div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid #f1f5f9;
+  padding: 0.35rem 0;
+}
+
+.shipment-meta span {
+  color: #64748b;
+}
+
+.shipment-table,
+.items-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1.5rem;
+}
+
+.shipment-table th,
+.shipment-table td,
+.items-table th,
+.items-table td {
+  border: 1px solid #dbe4ef;
+  padding: 0.8rem;
+}
+
+.shipment-table th,
+.items-table thead th {
+  background: #eef4fb;
+  text-align: left;
+}
+
+.text-end {
+  text-align: right;
+}
+
+@page {
+  size: A4;
+  margin: 10mm;
+}
+
+@media print {
+  :host ::ng-deep app-sidebar,
+  :host ::ng-deep app-header,
+  :host ::ng-deep .sidebar-overlay {
+    display: none !important;
+  }
+
+  :host ::ng-deep .main-content,
+  :host ::ng-deep .page-content,
+  :host ::ng-deep .layout-wrapper {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  .shipment-toolbar {
+    display: none !important;
+  }
+
+  .shipment-print-page {
+    padding: 0;
+  }
+
+  .shipment-document {
+    max-width: none;
+    margin: 0;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+  }
+}

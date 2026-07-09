@@ -1,0 +1,95 @@
+<div class="reports-command-center">
+  <header class="reports-hero">
+    <div class="hero-copy">
+      <span class="section-kicker"><i class="bi bi-file-earmark-bar-graph"></i> Analytics command center</span>
+      <h1>Reports & Analytics</h1>
+      <p>Operational reporting across sales, finance, logistics, workflow, and portfolio health.</p>
+    </div>
+    <div class="hero-status">
+      <span><i class="bi bi-check-circle-fill"></i> Reporting suite ready</span>
+      <strong>{{ sections.length }} report lanes</strong>
+    </div>
+  </header>
+
+  <section class="kpi-grid">
+    <article class="kpi-card" *ngFor="let item of kpis; let i = index" [ngClass]="'accent-' + getKpiAccent(i)">
+      <div class="kpi-top">
+        <span class="kpi-icon"><i [class]="getKpiIcon(i)"></i></span>
+        <span class="trend-pill" [ngClass]="getKpiTone(item.delta)">
+          <i class="bi" [ngClass]="item.delta.trim().startsWith('-') ? 'bi-arrow-down-right' : 'bi-arrow-up-right'"></i>
+          {{ item.delta }}
+        </span>
+      </div>
+      <strong class="kpi-value">{{ item.value }}</strong>
+      <h3>{{ item.label }}</h3>
+      <p>Current reporting period</p>
+    </article>
+  </section>
+
+  <section class="reports-grid">
+    <article class="report-panel" *ngFor="let section of sections; let sectionIndex = index" [ngClass]="'accent-' + getSectionAccent(section.slug)">
+      <div class="panel-header">
+        <span class="panel-icon"><i [class]="getSectionIcon(section.slug)"></i></span>
+        <a [routerLink]="['../details', section.slug]">View Report <i class="bi bi-arrow-up-right"></i></a>
+      </div>
+
+      <div class="panel-copy">
+        <span class="section-kicker">{{ section.slug }} intelligence</span>
+        <h2>{{ section.title }}</h2>
+        <p>{{ section.subtitle }}</p>
+      </div>
+
+      <div class="metric-list">
+        <div class="metric-row" *ngFor="let metric of section.metrics; let metricIndex = index">
+          <div>
+            <span>{{ metric.label }}</span>
+            <strong>{{ metric.value }}</strong>
+          </div>
+          <div class="progress-track">
+            <span [style.width.%]="getMetricWidth(sectionIndex, metricIndex)"></span>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="insight-layout">
+    <article class="insight-panel wide">
+      <div class="panel-title">
+        <div>
+          <span class="section-kicker">Executive snapshot</span>
+          <h2>Marketplace reporting coverage</h2>
+        </div>
+        <span class="soft-badge">Synced just now</span>
+      </div>
+
+      <div class="coverage-grid">
+        <div class="coverage-item" *ngFor="let section of sections; let i = index" [ngClass]="'accent-' + getSectionAccent(section.slug)">
+          <span>{{ i + 1 }}</span>
+          <div>
+            <strong>{{ section.title }}</strong>
+            <p>{{ section.metrics.length }} tracked indicators</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="insight-panel">
+      <div class="panel-title compact">
+        <div>
+          <span class="section-kicker">Focus areas</span>
+          <h2>Report mix</h2>
+        </div>
+      </div>
+      <div class="donut-chart">
+        <div><strong>{{ sections.length }}</strong><span>lanes</span></div>
+      </div>
+      <div class="donut-legend">
+        <div *ngFor="let section of sections" [ngClass]="'accent-' + getSectionAccent(section.slug)">
+          <span></span>
+          <p><strong>{{ section.slug | titlecase }}</strong><small>{{ section.title }}</small></p>
+        </div>
+      </div>
+    </article>
+  </section>
+</div>

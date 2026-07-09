@@ -1,0 +1,15 @@
+<div class="enterprise-list"><section class="directory-panel">
+  <div class="directory-toolbar"><div class="toolbar-heading"><span class="toolbar-icon"><i class="bi bi-cart-check-fill"></i></span><div><h2>Buyer Directory</h2><p>{{ buyers.length }} buyers displayed</p></div></div><div class="filter-group">
+    <label class="search-field"><i class="bi bi-search"></i><input [(ngModel)]="searchQuery" (ngModelChange)="onSearch()" placeholder="Search buyer, contact or location"></label>
+    <label class="filter-select"><i class="bi bi-funnel"></i><select [(ngModel)]="selectedView" (change)="onViewFilterChange()"><option value="ALL">All buyers</option><option value="PENDING">Pending</option><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option><option value="SUSPENDED">Suspended</option></select></label>
+    <button class="toolbar-button" (click)="loadBuyers()"><i class="bi bi-arrow-clockwise"></i> Refresh</button><a class="toolbar-add" routerLink="/admin/buyers/create"><i class="bi bi-plus-circle-fill"></i> Add Buyer</a>
+  </div></div>
+  <div class="table-responsive" *ngIf="buyers.length"><table class="data-table"><thead><tr><th>Buyer identity</th><th>Primary contact</th><th>Location</th><th>Type</th><th>Status</th><th>Actions</th></tr></thead><tbody><tr *ngFor="let buyer of buyers">
+    <td><div class="identity"><span class="identity-icon">{{ getInitials(buyer.buyerName) }}</span><div><strong>{{ buyer.buyerName }}</strong><small>{{ buyer.buyerCode || 'No code' }}</small></div></div></td>
+    <td><div class="contact"><strong>{{ buyer.contactPerson }}</strong><span><i class="bi bi-envelope"></i>{{ buyer.email || 'No email' }}</span><span><i class="bi bi-telephone"></i>{{ buyer.phone }}</span></div></td>
+    <td><div class="stack"><strong>{{ buyer.district || 'No district' }}</strong><small class="muted">{{ buyer.division || buyer.address || 'No address' }}</small></div></td>
+    <td><span class="pill blue">{{ formatStatus(buyer.buyerType) }}</span></td>
+    <td><div class="position-relative"><button class="status status-trigger" [ngClass]="buyer.status.toLowerCase()" (click)="toggleStatusDropdown(buyer.id)">{{ formatStatus(buyer.status) }} <i class="bi bi-chevron-down"></i></button><div *ngIf="openStatusDropdownId === buyer.id" class="status-menu"><button *ngIf="buyer.status!=='ACTIVE'" (click)="changeBuyerStatus(buyer,'ACTIVE')">Active</button><button *ngIf="buyer.status!=='INACTIVE'" (click)="changeBuyerStatus(buyer,'INACTIVE')">Inactive</button><button *ngIf="buyer.status!=='SUSPENDED'" (click)="changeBuyerStatus(buyer,'SUSPENDED')">Suspended</button></div></div></td>
+    <td><div class="actions"><button class="action secondary" (click)="viewBuyer(buyer)"><i class="bi bi-eye"></i></button><button class="action" (click)="editBuyer(buyer)"><i class="bi bi-pencil"></i></button><button class="action danger" (click)="deleteBuyer(buyer)"><i class="bi bi-trash"></i></button></div></td>
+  </tr></tbody></table></div><div class="empty" *ngIf="!buyers.length"><i class="bi bi-cart"></i><h3>No buyers found</h3></div>
+</section></div>

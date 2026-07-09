@@ -1,0 +1,21 @@
+<div class="enterprise-list">
+  <div class="message" *ngIf="error">{{ error }}</div>
+  <section class="directory-panel">
+    <div class="directory-toolbar"><div class="toolbar-heading"><span class="toolbar-icon"><i class="bi bi-box-seam-fill"></i></span><div><h2>Product Catalog</h2><p>{{ filteredProducts.length }} of {{ products.length }} products displayed</p></div></div><div class="filter-group">
+      <label class="search-field"><i class="bi bi-search"></i><input [(ngModel)]="searchTerm" placeholder="Search product, vendor or category"></label>
+      <label class="filter-select"><i class="bi bi-patch-check"></i><select [(ngModel)]="approvalStatusFilter" (change)="loadProducts()"><option value="">All approvals</option><option value="PENDING">Pending</option><option value="UNDER_REVIEW">Under review</option><option value="APPROVED">Approved</option><option value="REJECTED">Rejected</option></select></label>
+      <button class="toolbar-button" (click)="loadProducts()"><i class="bi bi-arrow-clockwise" [class.spinning]="loading"></i> Refresh</button><a class="toolbar-add" [routerLink]="[getCreateUrl()]"><i class="bi bi-plus-circle-fill"></i> Add Product</a>
+    </div></div>
+    <div class="loading" *ngIf="loading"><span class="loading-spinner"></span><p>Loading product catalog...</p></div>
+    <div class="table-responsive" *ngIf="!loading && filteredProducts.length"><table class="data-table"><thead><tr><th>Product identity</th><th>Vendor</th><th>Category</th><th>Commercial</th><th>Approval</th><th>Lifecycle</th><th>Actions</th></tr></thead><tbody><tr *ngFor="let product of filteredProducts">
+      <td><div class="identity"><span class="identity-icon"><i class="bi bi-box-seam"></i></span><div><strong>{{ product.productName }}</strong><small>{{ product.productCode }}</small></div></div></td>
+      <td>{{ product.vendorName || product.vendorId || 'Unassigned' }}</td>
+      <td><div class="stack"><strong>{{ product.categoryName || 'Uncategorized' }}</strong><small>{{ product.subcategoryName || product.brandName || 'No subcategory' }}</small></div></td>
+      <td><div class="stack"><strong>BDT {{ product.pricePerUnit || 0 | number:'1.0-2' }}</strong><small>MOQ {{ product.minimumOrderQuantity || 0 }} · Stock {{ product.availableStock || 0 }}</small></div></td>
+      <td><div class="stack"><span class="status" [ngClass]="product.approvalStatus.toLowerCase()">{{ formatStatus(product.approvalStatus) }}</span><small>{{ formatStatus(product.workflowStatus) }}</small></div></td>
+      <td><span class="status" [ngClass]="product.lifecycleStatus.toLowerCase()">{{ formatStatus(product.lifecycleStatus) }}</span></td>
+      <td><div class="actions"><a *ngIf="product.id" class="action secondary" [routerLink]="[getDetailsUrl(product.id)]"><i class="bi bi-eye"></i></a><a *ngIf="canEditProduct(product)&&product.id" class="action" [routerLink]="[getEditUrl(product.id)]"><i class="bi bi-pencil"></i></a><button *ngIf="canDeleteProduct(product)" class="action danger" (click)="deleteProduct(product)"><i class="bi bi-trash"></i></button></div></td>
+    </tr></tbody></table></div>
+    <div class="empty" *ngIf="!loading && !filteredProducts.length"><i class="bi bi-box-seam"></i><h3>No products found</h3><a class="toolbar-add" [routerLink]="[getCreateUrl()]">Add first product</a></div>
+  </section>
+</div>

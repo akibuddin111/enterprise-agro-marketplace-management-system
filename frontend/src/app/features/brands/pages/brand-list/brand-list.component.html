@@ -1,0 +1,35 @@
+<app-page-header
+  title="Brand Management"
+  subtitle="Manage approved brand masters used by product and variant records."
+  actionLabel="Add Brand"
+  actionRoute="/admin/brands/create">
+</app-page-header>
+
+<div class="card admin-card">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Brand Name</th>
+            <th>Approval</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let brand of brands">
+            <td>{{ brand.brandCode }}</td>
+            <td>{{ brand.brandName }}</td>
+            <td><span class="badge bg-warning-subtle text-warning">{{ brand.approvalStatus }}</span></td>
+            <td><span class="badge bg-success-subtle text-success">{{ brand.status }}</span></td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-primary" [routerLink]="['/admin/brands/edit', brand.id]">Edit</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

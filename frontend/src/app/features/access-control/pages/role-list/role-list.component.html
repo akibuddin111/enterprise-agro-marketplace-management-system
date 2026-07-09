@@ -1,0 +1,168 @@
+<div class="enterprise-list">
+  <div class="message" *ngIf="errorMessage">
+    <i class="bi bi-exclamation-octagon-fill"></i>
+    <span>{{ errorMessage }}</span>
+    <button type="button" (click)="refreshData()">Try again</button>
+  </div>
+
+  <div class="message warning" *ngIf="deleteErrorMessage">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <span>{{ deleteErrorMessage }}</span>
+  </div>
+
+  <section class="directory-panel">
+    <div class="directory-toolbar">
+      <div class="toolbar-heading">
+        <span class="toolbar-icon"><i class="bi bi-shield-lock-fill"></i></span>
+        <div>
+          <h2>Role Directory</h2>
+          <p>{{ filteredRoles.length }} of {{ roles.length }} access roles displayed</p>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label class="search-field">
+          <i class="bi bi-search"></i>
+          <input
+            type="search"
+            [(ngModel)]="searchTerm"
+            placeholder="Search role, code or description"
+            aria-label="Search roles" />
+        </label>
+
+        <label class="filter-select">
+          <i class="bi bi-activity"></i>
+          <select [(ngModel)]="selectedStatus" aria-label="Filter by status">
+            <option value="ALL">All statuses</option>
+            <option value="ACTIVE">Active</option>
+            <option value="INACTIVE">Inactive</option>
+          </select>
+        </label>
+
+        <label class="filter-select">
+          <i class="bi bi-shield-check"></i>
+          <select [(ngModel)]="selectedRoleType" aria-label="Filter by role type">
+            <option value="ALL">All role types</option>
+            <option value="SYSTEM">System roles</option>
+            <option value="CUSTOM">Custom roles</option>
+          </select>
+        </label>
+
+        <button type="button" class="clear-button" *ngIf="hasActiveFilters" (click)="clearFilters()">
+          <i class="bi bi-x-circle"></i> Clear
+        </button>
+
+        <a class="toolbar-button" routerLink="/admin/access-control/permissions/list">
+          <i class="bi bi-key-fill"></i> Permissions
+        </a>
+
+        <button type="button" class="toolbar-button" (click)="refreshData()" [disabled]="loading">
+          <i class="bi bi-arrow-clockwise" [class.spinning]="loading"></i> Refresh
+        </button>
+
+        <a class="toolbar-add" routerLink="/admin/access-control/roles/create">
+          <i class="bi bi-plus-circle-fill"></i> Add Role
+        </a>
+      </div>
+    </div>
+
+    <div class="loading" *ngIf="loading">
+      <span class="loading-spinner"></span>
+      <strong>Loading role directory</strong>
+      <p>Synchronizing users and permission assignments...</p>
+    </div>
+
+    <div class="table-responsive" *ngIf="!loading && filteredRoles.length">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Role identity</th>
+            <th>Role type</th>
+            <th>Description</th>
+            <th>User coverage</th>
+            <th>Permissions</th>
+            <th>Status</th>
+            <th class="actions-column">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let role of filteredRoles; trackBy: trackByRoleId">
+            <td>
+              <div class="identity">
+                <span class="identity-icon" [class.system]="role.systemRole">
+                  <i class="bi" [ngClass]="role.systemRole ? 'bi-shield-lock-fill' : 'bi-person-badge-fill'"></i>
+                </span>
+                <div>
+                  <strong>{{ role.name }}</strong>
+                  <small>{{ role.code }}</small>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="role-type" [class.system]="role.systemRole">
+                <i class="bi" [ngClass]="role.systemRole ? 'bi-lock-fill' : 'bi-sliders'"></i>
+                {{ role.systemRole ? 'System role' : 'Custom role' }}
+              </span>
+            </td>
+            <td>
+              <p class="description">{{ role.description || 'No role description provided.' }}</p>
+            </td>
+            <td>
+              <div class="coverage-cell">
+                <span class="coverage-icon users"><i class="bi bi-people-fill"></i></span>
+                <div>
+                  <strong>{{ getUserAssignmentCount(role.id) }}</strong>
+                  <small>assigned users</small>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="coverage-cell">
+                <span class="coverage-icon permissions"><i class="bi bi-key-fill"></i></span>
+                <div>
+                  <strong>{{ getPermissionCount(role.id) }}</strong>
+                  <small>access rules</small>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="status" [ngClass]="role.status.toLowerCase()">
+                {{ formatStatus(role.status) }}
+              </span>
+            </td>
+            <td class="actions-column">
+              <div class="actions">
+                <a
+                  class="action"
+                  [routerLink]="['/admin/access-control/roles/edit', role.id]">
+                  <i class="bi bi-pencil-square"></i> Edit
+                </a>
+                <button
+                  type="button"
+                  class="action danger"
+                  [disabled]="!canDeleteRole(role) || deletingRoleId === role.id"
+                  [title]="getDeleteHint(role)"
+                  (click)="deleteRole(role)">
+                  <i class="bi" [ngClass]="deletingRoleId === role.id ? 'bi-hourglass-split' : 'bi-trash3'"></i>
+                  Delete
+                </button>
+              </div>
+              <small class="protection-note" *ngIf="!canDeleteRole(role)">
+                <i class="bi bi-shield-lock"></i>
+                {{ role.systemRole ? 'Protected system role' : 'Role has active assignments' }}
+              </small>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="empty" *ngIf="!loading && !filteredRoles.length">
+      <i class="bi bi-shield-slash"></i>
+      <h3>{{ roles.length ? 'No roles match your filters' : 'No roles found' }}</h3>
+      <p>{{ roles.length ? 'Adjust or clear the current role filters.' : 'Create the first access role for your platform.' }}</p>
+      <button type="button" class="empty-action" *ngIf="roles.length" (click)="clearFilters()">Clear filters</button>
+      <a class="empty-action" *ngIf="!roles.length" routerLink="/admin/access-control/roles/create">Add first role</a>
+    </div>
+  </section>
+</div>

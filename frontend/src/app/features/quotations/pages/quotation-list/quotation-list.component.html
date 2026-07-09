@@ -1,0 +1,41 @@
+<app-page-header
+  title="Quotation Management"
+  subtitle="Review company quotations before order conversion and approval handoff."
+  actionLabel="Create Quotation"
+  actionRoute="/admin/quotations/create">
+</app-page-header>
+
+<div class="card admin-card">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Quotation Code</th>
+            <th>Company</th>
+            <th>Status</th>
+            <th>Valid Until</th>
+            <th>Created At</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let quotation of quotations">
+            <td>{{ quotation.quotationCode }}</td>
+            <td>{{ quotation.companyName || quotation.companyId }}</td>
+            <td>
+              <div><span class="badge bg-warning-subtle text-warning">{{ quotation.workflowStatus }}</span></div>
+              <div class="small text-muted mt-1">{{ quotation.lifecycleStatus }}</div>
+            </td>
+            <td>{{ quotation.validUntil | date: 'mediumDate' }}</td>
+            <td>{{ quotation.createdAt | date: 'mediumDate' }}</td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-dark me-2" [routerLink]="['/admin/quotations/details', quotation.id]">Details</a>
+              <a class="btn btn-sm btn-outline-primary" [routerLink]="['/admin/quotations/edit', quotation.id]">Edit</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

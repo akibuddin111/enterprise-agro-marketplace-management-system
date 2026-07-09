@@ -1,0 +1,71 @@
+<div class="shipment-print-page" *ngIf="shipment as currentShipment; else missingState">
+  <div class="shipment-toolbar">
+    <button type="button" class="btn btn-success" (click)="printDocument()">Print Delivery Note</button>
+    <button type="button" class="btn btn-outline-secondary" disabled>Download PDF</button>
+  </div>
+
+  <section class="shipment-document">
+    <header class="shipment-header">
+      <div>
+        <div class="eyebrow">Delivery Note</div>
+        <h1>KrishiSheba Logistics</h1>
+        <p>Shipment execution and handover document</p>
+      </div>
+      <div class="shipment-meta">
+        <div><span>Shipment Code</span><strong>{{ currentShipment.shipmentCode }}</strong></div>
+        <div><span>Order ID</span><strong>{{ currentShipment.orderCode || currentShipment.orderId }}</strong></div>
+        <div><span>Company ID</span><strong>{{ currentShipment.companyName || currentShipment.companyId }}</strong></div>
+        <div><span>Warehouse ID</span><strong>{{ currentShipment.warehouseName || currentShipment.warehouseId }}</strong></div>
+      </div>
+    </header>
+
+    <table class="shipment-table">
+      <tbody>
+        <tr>
+          <th>Shipment Status</th>
+          <td>{{ currentShipment.shipmentStatus }}</td>
+        </tr>
+        <tr>
+          <th>Tracking Number</th>
+          <td>{{ currentShipment.trackingNumber || 'N/A' }}</td>
+        </tr>
+        <tr>
+          <th>Courier Name</th>
+          <td>{{ currentShipment.courierName || 'N/A' }}</td>
+        </tr>
+        <tr>
+          <th>Dispatch Date</th>
+          <td>{{ currentShipment.dispatchDate | date: 'mediumDate' }}</td>
+        </tr>
+        <tr>
+          <th>Delivered Date</th>
+          <td>{{ currentShipment.deliveredDate ? (currentShipment.deliveredDate | date: 'mediumDate') : 'Pending delivery' }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Shipment Items</h3>
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Variant</th>
+          <th class="text-end">Quantity</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of currentShipment.items; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td>{{ item.productVariantName }}</td>
+          <td class="text-end">{{ item.quantity }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<ng-template #missingState>
+  <div class="card admin-card">
+    <div class="card-body text-muted">Shipment document could not be loaded.</div>
+  </div>
+</ng-template>

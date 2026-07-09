@@ -1,0 +1,35 @@
+<app-page-header
+  title="Quotation Items"
+  subtitle="Manage variant-level line items within the selected quotation."
+  actionLabel="Add Quotation Item"
+  [actionRoute]="quotationId ? '/admin/quotation-items/create/' + quotationId : undefined">
+</app-page-header>
+
+<div class="card admin-card">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Variant</th>
+            <th>Requested Quantity</th>
+            <th>Quoted Price</th>
+            <th>Approved Quantity</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of items">
+            <td>{{ item.variantCode || item.variantId }}</td>
+            <td>{{ item.requestedQuantity }}</td>
+            <td>{{ item.quotedPrice | number: '1.0-2' }}</td>
+            <td>{{ item.approvedQuantity }}</td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-primary" [routerLink]="['/admin/quotation-items/edit', item.id]">Edit</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

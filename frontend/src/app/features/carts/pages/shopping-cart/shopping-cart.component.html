@@ -1,0 +1,206 @@
+<app-page-header
+  title="Shopping Cart"
+  subtitle="Review your items before checkout">
+</app-page-header>
+
+<!-- Loading State -->
+<div *ngIf="loading" class="text-center py-5">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Loading...</span>
+  </div>
+  <p class="mt-2">Loading your cart...</p>
+</div>
+
+<!-- Error State -->
+<div *ngIf="error && !loading" class="alert alert-danger" role="alert">
+  {{ error }}
+</div>
+
+<!-- Empty Cart State -->
+<div *ngIf="!loading && cartItems.length === 0" class="text-center py-5">
+  <div class="empty-cart-icon mb-4">
+    <i class="bi bi-cart-x" style="font-size: 5rem; color: #dee2e6;"></i>
+  </div>
+  <h3 class="mb-3">Your cart is empty</h3>
+  <p class="text-muted mb-4">Looks like you haven't added any items to your cart yet.</p>
+  <button class="btn btn-primary btn-lg" (click)="continueShopping()">
+    <i class="bi bi-shop me-2"></i>Start Shopping
+  </button>
+</div>
+
+<!-- Cart Content -->
+<div class="row g-4" *ngIf="!loading && cartItems.length > 0">
+  <!-- Left Column - Cart Items -->
+  <div class="col-lg-8">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="mb-0">Cart Items ({{ itemCount }})</h5>
+      <button class="btn btn-outline-danger btn-sm" (click)="clearCart()">
+        <i class="bi bi-trash me-1"></i>Clear Cart
+      </button>
+    </div>
+
+    <!-- Cart Item Cards -->
+    <div class="cart-items-container">
+      <div class="cart-item-card" *ngFor="let item of cartItems">
+        <div class="row g-3 align-items-center">
+          <!-- Product Image -->
+          <div class="col-auto">
+            <div class="product-image-wrapper">
+              <img
+                [src]="getProductImagePlaceholder(item)"
+                [alt]="item.productName"
+                class="product-image"
+                [class.loading]="item.loadingImage"
+                (error)="item.productImage = 'https://via.placeholder.com/100x100/f8f9fa/6c757d?text=N/A'">
+              <div class="image-loading" *ngIf="item.loadingImage">
+                <div class="spinner-border spinner-border-sm" role="status">
+                  <span class="visually-hidden">Loading...</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Product Details -->
+          <div class="col">
+            <div class="product-info">
+              <h6 class="product-name mb-1">{{ item.productName }}</h6>
+              <div class="product-variant text-muted mb-2">
+                <small>
+                  <i class="bi bi-tag me-1"></i>{{ item.variantCode }}
+                  <span class="ms-2">|</span>
+                  <i class="bi bi-upc-scan me-1"></i>SKU: {{ item.variantCode }}
+                </small>
+              </div>
+            </div>
+            <div class="quantity-and-price">
+              <div class="quantity-control">
+                <button
+                  class="btn btn-sm btn-outline-secondary"
+                  (click)="updateQuantity(item, item.quantity - 1)"
+                  [disabled]="item.quantity <= 1">
+                  <i class="bi bi-dash"></i>
+                </button>
+                <span class="quantity-display">{{ item.quantity }}</span>
+                <button
+                  class="btn btn-sm btn-outline-secondary"
+                  (click)="updateQuantity(item, item.quantity + 1)">
+                  <i class="bi bi-plus"></i>
+                </button>
+              </div>
+              <div class="unit-price">
+                <small class="text-muted">Unit Price:</small>
+                <div class="price-tag">৳{{ item.unitPrice | number }}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Line Total and Remove -->
+          <div class="col-auto text-end">
+            <div class="line-total-section">
+              <small class="text-muted d-block">Subtotal</small>
+              <div class="line-total">৳{{ getLineTotal(item) | number }}</div>
+            </div>
+            <button
+              class="btn btn-sm btn-outline-danger remove-btn"
+              (click)="removeItem(item)"
+              title="Remove from cart">
+              <i class="bi bi-trash"></i>
+              <span class="btn-text">Remove</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column - Order Summary -->
+  <div class="col-lg-4">
+    <div class="order-summary-card">
+      <div class="card">
+        <div class="card-header bg-dark text-white">
+          <h5 class="mb-0"><i class="bi bi-receipt me-2"></i>Order Summary</h5>
+        </div>
+        <div class="card-body">
+          <!-- Price Breakdown -->
+          <div class="price-breakdown">
+            <div class="price-row">
+              <span>Subtotal</span>
+              <span>৳{{ subtotal | number }}</span>
+            </div>
+            <div class="price-row">
+              <span>Tax (15%)</span>
+              <span>৳{{ tax | number }}</span>
+            </div>
+            <div class="price-row text-success" *ngIf="discount > 0">
+              <span>Discount</span>
+              <span>-৳{{ discount | number }}</span>
+            </div>
+            <div class="price-row">
+              <span>Shipping</span>
+              <span>৳{{ shipping | number }}</span>
+            </div>
+            <hr>
+            <div class="price-row total">
+              <strong>Total</strong>
+              <strong class="text-primary">৳{{ total | number }}</strong>
+            </div>
+          </div>
+
+          <!-- Savings Info -->
+          <div class="alert alert-success mt-3 mb-3" *ngIf="discount > 0">
+            <small>
+              <i class="bi bi-tag-fill me-1"></i>
+              You're saving ৳{{ discount | number }} on this order!
+            </small>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="action-buttons">
+            <button
+              class="btn btn-outline-primary w-100 mb-2"
+              (click)="continueShopping()">
+              <i class="bi bi-arrow-left me-2"></i>Continue Shopping
+            </button>
+            <button
+              class="btn btn-primary w-100 btn-lg"
+              (click)="buyNow()">
+              <i class="bi bi-lightning-charge me-2"></i>Buy Now
+            </button>
+          </div>
+
+          <!-- Secure Checkout Info -->
+          <div class="secure-checkout-info mt-3 text-center">
+            <small class="text-muted">
+              <i class="bi bi-shield-lock me-1"></i>
+              Secure checkout powered by Krishisheba
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trust Badges -->
+      <div class="trust-badges mt-3">
+        <div class="row text-center">
+          <div class="col-4">
+            <div class="badge-item">
+              <i class="bi bi-truck"></i>
+              <small>Fast Delivery</small>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="badge-item">
+              <i class="bi bi-shield-check"></i>
+              <small>Secure Payment</small>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="badge-item">
+              <i class="bi bi-arrow-return-left"></i>
+              <small>Easy Returns</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

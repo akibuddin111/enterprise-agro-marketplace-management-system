@@ -1,0 +1,69 @@
+<app-page-header
+  [title]="isEditMode ? 'Edit Order' : 'Create Order'"
+  subtitle="Create or update company orders linked to their originating quotation.">
+</app-page-header>
+
+<div class="card form-card">
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Order Code</label>
+        <input class="form-control" [(ngModel)]="order.orderCode" name="orderCode" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Company</label>
+        <select class="form-select" [(ngModel)]="order.companyId" name="companyId">
+          <option [ngValue]="undefined">Select Company</option>
+          <option *ngFor="let company of companies" [ngValue]="company.id">{{ company.companyName }}</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Quotation</label>
+        <select class="form-select" [(ngModel)]="order.quotationId" name="quotationId">
+          <option [ngValue]="undefined">Select Quotation</option>
+          <option *ngFor="let quotation of quotations" [ngValue]="quotation.id">{{ quotation.quotationCode }}</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Approval Status</label>
+        <select class="form-select" [(ngModel)]="order.approvalStatus" name="approvalStatus">
+          <option *ngFor="let status of availableApprovalStatuses" [value]="status">{{ status }}</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Lifecycle Status</label>
+        <select class="form-select" [(ngModel)]="order.lifecycleStatus" name="lifecycleStatus">
+          <option *ngFor="let status of availableLifecycleStatuses" [value]="status">{{ status }}</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Financial Status</label>
+        <select class="form-select" [(ngModel)]="order.financialStatus" name="financialStatus">
+          <option value="UNPAID">UNPAID</option>
+          <option value="PARTIALLY_PAID">PARTIALLY_PAID</option>
+          <option value="PAID">PAID</option>
+          <option value="FAILED">FAILED</option>
+          <option value="REFUNDED">REFUNDED</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Shipment Status</label>
+        <select class="form-select" [(ngModel)]="order.shipmentStatus" name="shipmentStatus">
+          <option value="PENDING">PENDING</option>
+          <option value="PICKED">PICKED</option>
+          <option value="DISPATCHED">DISPATCHED</option>
+          <option value="IN_TRANSIT">IN_TRANSIT</option>
+          <option value="DELIVERED">DELIVERED</option>
+          <option value="RETURNED">RETURNED</option>
+          <option value="CANCELLED">CANCELLED</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Order Date</label>
+        <input class="form-control" type="date" [(ngModel)]="order.orderDate" name="orderDate" />
+      </div>
+    </div>
+
+    <app-form-actions (save)="save()" (reset)="reset()" (cancel)="cancel()"></app-form-actions>
+  </div>
+</div>

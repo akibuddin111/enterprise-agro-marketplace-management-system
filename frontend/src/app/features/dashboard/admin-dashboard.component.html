@@ -1,0 +1,279 @@
+<div class="command-center">
+  <header class="dashboard-welcome">
+    <span class="welcome-icon"><i class="bi bi-grid-1x2-fill"></i></span>
+    <div>
+      <h1>Welcome to Admin Dashboard</h1>
+      <p>Monitor and manage your B2B agro marketplace.</p>
+    </div>
+  </header>
+
+  <div class="data-notice" *ngIf="liveDataUnavailable">
+    <i class="bi bi-cloud-slash"></i>
+    <span><strong>Live services are unavailable.</strong> Safe dashboard analytics are shown until the API reconnects.</span>
+  </div>
+
+  <section class="section-block">
+    <div class="section-heading">
+      <div>
+        <!-- <span class="section-kicker">Marketplace pulse</span> -->
+        <h2>Platform at a glance</h2>
+      </div>
+      <span class="updated-label"><i class="bi bi-arrow-repeat"></i> Synced just now</span>
+    </div>
+
+    <div class="kpi-grid">
+      <article class="kpi-card" *ngFor="let card of kpiCards" [ngClass]="'accent-' + card.accent">
+        <div class="kpi-top">
+          <span class="kpi-icon"><i [class]="card.icon"></i></span>
+          <span class="trend-pill" [class.negative]="!card.positive">
+            <i class="bi" [ngClass]="card.positive ? 'bi-arrow-up-right' : 'bi-arrow-down-right'"></i>
+            {{ card.trend }}
+          </span>
+        </div>
+        <strong class="kpi-value">{{ card.value }}</strong>
+        <h3>{{ card.label }}</h3>
+        <p>{{ card.description }}</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="analytics-grid section-block">
+    <article class="panel revenue-panel">
+      <div class="panel-header">
+        <div>
+          <span class="section-kicker">Growth intelligence</span>
+          <h2>Revenue momentum</h2>
+        </div>
+        <div class="panel-stat">
+          <strong>+18.4%</strong>
+          <span>vs last period</span>
+        </div>
+      </div>
+      <div class="line-chart">
+        <div class="chart-grid-lines"><span></span><span></span><span></span><span></span></div>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="Revenue trend chart">
+          <defs>
+            <linearGradient id="revenueArea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#10b981" stop-opacity=".34"></stop>
+              <stop offset="100%" stop-color="#10b981" stop-opacity="0"></stop>
+            </linearGradient>
+          </defs>
+          <polygon [attr.points]="'0,100 ' + getRevenuePoints() + ' 100,100'" fill="url(#revenueArea)"></polygon>
+          <polyline [attr.points]="getRevenuePoints()" fill="none" stroke="#10b981" stroke-width="2.4" vector-effect="non-scaling-stroke"></polyline>
+        </svg>
+        <div class="chart-labels">
+          <span *ngFor="let item of revenueTrend">{{ item.label }}</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="panel orders-panel">
+      <div class="panel-header">
+        <div>
+          <span class="section-kicker">Daily demand</span>
+          <h2>Order volume</h2>
+        </div>
+        <span class="soft-badge">This week</span>
+      </div>
+      <div class="bar-columns">
+        <div class="bar-column" *ngFor="let item of weeklyOrders">
+          <span class="bar-value">{{ item.value }}</span>
+          <div class="vertical-track"><span [style.height.%]="item.value"></span></div>
+          <small>{{ item.label }}</small>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="insight-grid section-block">
+    <article class="panel company-panel">
+      <div class="panel-header compact">
+        <div>
+          <span class="section-kicker">Network composition</span>
+          <h2>Company mix</h2>
+        </div>
+      </div>
+      <div class="donut-layout">
+        <div class="donut-chart" [style.background]="getCompanyChartBackground()">
+          <div><strong>100%</strong><span>network</span></div>
+        </div>
+        <div class="donut-legend">
+          <div *ngFor="let company of companiesByType">
+            <span class="legend-dot" [style.background]="company.color"></span>
+            <p><strong>{{ company.value }}%</strong><small>{{ company.label }}</small></p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="panel workload-panel">
+      <div class="panel-header compact">
+        <div>
+          <span class="section-kicker">Service levels</span>
+          <h2>Operational workload</h2>
+        </div>
+      </div>
+      <div class="progress-list">
+        <div class="progress-row" *ngFor="let item of workloadItems">
+          <div><span>{{ item.label }}</span><strong>{{ item.displayValue }}</strong></div>
+          <div class="progress-track"><span [style.width.%]="item.value" [style.background]="item.color"></span></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="panel distribution-panel">
+      <div class="panel-header compact">
+        <div>
+          <span class="section-kicker">Regional reach</span>
+          <h2>Platform distribution</h2>
+        </div>
+      </div>
+      <div class="progress-list">
+        <div class="progress-row" *ngFor="let item of distributionItems">
+          <div><span>{{ item.label }}</span><strong>{{ item.displayValue }}</strong></div>
+          <div class="progress-track"><span [style.width.%]="item.value" [style.background]="item.color"></span></div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="section-block">
+    <div class="section-heading">
+      <div>
+        <span class="section-kicker">Operating lanes</span>
+        <h2>Agro marketplace operations</h2>
+      </div>
+    </div>
+
+    <div class="operations-grid">
+      <article class="panel approvals-panel">
+        <div class="panel-header">
+          <div><span class="section-kicker">Governance</span><h2>Approval pipeline</h2></div>
+          <a routerLink="/admin/approvals/dashboard">View queue <i class="bi bi-arrow-up-right"></i></a>
+        </div>
+        <a class="approval-row" *ngFor="let item of approvalItems" [routerLink]="item.route">
+          <span class="approval-icon" [ngClass]="item.color"><i [class]="item.icon"></i></span>
+          <div><strong>{{ item.label }}</strong><small>{{ item.detail }}</small></div>
+          <b>{{ item.count }}</b>
+          <i class="bi bi-chevron-right"></i>
+        </a>
+      </article>
+
+      <article class="panel categories-panel">
+        <div class="panel-header">
+          <div><span class="section-kicker">Gross merchandise value</span><h2>Agro category performance</h2></div>
+        </div>
+        <div class="category-row" *ngFor="let item of categoryPerformance">
+          <span class="category-icon" [style.color]="item.color" [style.background]="item.color + '18'"><i [class]="item.icon"></i></span>
+          <div class="category-main">
+            <div><strong>{{ item.label }}</strong><span>{{ item.amount }}</span></div>
+            <div class="progress-track"><span [style.width.%]="item.value" [style.background]="item.color"></span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel risk-panel">
+        <div class="panel-header">
+          <div><span class="section-kicker">Supply assurance</span><h2>Inventory risk lanes</h2></div>
+          <a routerLink="/admin/inventory-levels">Monitor <i class="bi bi-arrow-up-right"></i></a>
+        </div>
+        <div class="risk-row" *ngFor="let item of inventoryRisks">
+          <span class="risk-indicator" [ngClass]="item.severity.toLowerCase()"></span>
+          <div><strong>{{ item.name }}</strong><small><i class="bi bi-geo-alt"></i> {{ item.location }}</small></div>
+          <div class="stock-level"><b>{{ item.stock }}%</b><span>{{ item.severity }}</span></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="operations-grid secondary-operations section-block">
+    <article class="panel shipment-panel">
+      <div class="panel-header">
+        <div><span class="section-kicker">Logistics network</span><h2>Shipment monitoring</h2></div>
+        <a routerLink="/admin/shipments">Open desk <i class="bi bi-arrow-up-right"></i></a>
+      </div>
+      <div class="shipment-grid">
+        <div *ngFor="let item of shipmentStatus">
+          <span [ngClass]="item.color"><i [class]="item.icon"></i></span>
+          <strong>{{ item.value }}</strong>
+          <small>{{ item.label }}</small>
+        </div>
+      </div>
+      <div class="route-strip">
+        <span><i class="bi bi-circle-fill"></i> Dhaka hub</span>
+        <div><i class="bi bi-truck"></i></div>
+        <span><i class="bi bi-geo-alt-fill"></i> 14 active routes</span>
+      </div>
+    </article>
+
+    <article class="panel finance-panel">
+      <div class="panel-header">
+        <div><span class="section-kicker">Cash flow</span><h2>Payment & invoice status</h2></div>
+        <a routerLink="/admin/invoices">Finance <i class="bi bi-arrow-up-right"></i></a>
+      </div>
+      <div class="invoice-list">
+        <div *ngFor="let item of invoiceStatus">
+          <div><span>{{ item.label }}</span><strong>{{ item.value }}</strong></div>
+          <div class="progress-track"><span [style.width.%]="item.width" [style.background]="item.color"></span></div>
+        </div>
+      </div>
+      <div class="finance-summary">
+        <div><small>Collection rate</small><strong>87.4%</strong></div>
+        <div><small>Avg. payment time</small><strong>4.2 days</strong></div>
+      </div>
+    </article>
+
+    <article class="panel vendor-panel">
+      <div class="panel-header">
+        <div><span class="section-kicker">Partner leaderboard</span><h2>Top vendor companies</h2></div>
+        <a routerLink="/admin/vendors">All vendors <i class="bi bi-arrow-up-right"></i></a>
+      </div>
+      <div class="vendor-row" *ngFor="let vendor of topVendors; let i = index">
+        <span class="vendor-rank">{{ i + 1 }}</span>
+        <span class="vendor-avatar">{{ vendor.initials }}</span>
+        <div><strong>{{ vendor.name }}</strong><small>{{ vendor.category }} · {{ vendor.score }} score</small></div>
+        <b>{{ vendor.revenue }}</b>
+      </div>
+    </article>
+  </section>
+
+  <section class="bottom-grid section-block">
+    <article class="panel alerts-panel">
+      <div class="panel-header">
+        <div><span class="section-kicker">Needs attention</span><h2>Priority alerts</h2></div>
+        <span class="alert-count">{{ priorityAlerts.length }} active</span>
+      </div>
+      <a class="priority-card" *ngFor="let alert of priorityAlerts" [routerLink]="alert.route" [ngClass]="'priority-' + alert.color">
+        <span class="priority-icon"><i [class]="alert.icon"></i></span>
+        <div><span class="severity">{{ alert.severity }}</span><strong>{{ alert.title }}</strong><p>{{ alert.detail }}</p></div>
+        <span class="priority-action">Review <i class="bi bi-arrow-right"></i></span>
+      </a>
+    </article>
+
+    <article class="panel activity-panel">
+      <div class="panel-header">
+        <div><span class="section-kicker">Live feed</span><h2>Recent platform activity</h2></div>
+      </div>
+      <div class="timeline">
+        <a class="timeline-item" *ngFor="let activity of recentActivities" [routerLink]="activity.route">
+          <span class="timeline-icon" [ngClass]="activity.color"><i [class]="activity.icon"></i></span>
+          <div><strong>{{ activity.title }}</strong><p>{{ activity.detail }}</p><small>{{ activity.time }}</small></div>
+          <i class="bi bi-arrow-up-right"></i>
+        </a>
+      </div>
+    </article>
+  </section>
+
+  <section class="section-block actions-section">
+    <div class="section-heading">
+      <div><span class="section-kicker">Control shortcuts</span><h2>Admin actions</h2></div>
+    </div>
+    <div class="action-grid">
+      <a class="action-card" *ngFor="let action of adminActions" [routerLink]="action.route" [ngClass]="'action-' + action.color">
+        <span><i [class]="action.icon"></i></span>
+        <div><strong>{{ action.label }}</strong><small>{{ action.helper }}</small></div>
+        <i class="bi bi-arrow-up-right"></i>
+      </a>
+    </div>
+  </section>
+</div>

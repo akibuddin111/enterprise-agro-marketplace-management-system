@@ -1,0 +1,153 @@
+<div class="company-directory">
+  <div class="message-banner" *ngIf="errorMessage">
+    <i class="bi bi-exclamation-octagon-fill"></i>
+    <span>{{ errorMessage }}</span>
+    <button type="button" (click)="refreshData()">Try again</button>
+  </div>
+
+  <section class="directory-panel">
+    <div class="directory-toolbar">
+      <div class="toolbar-heading">
+        <span class="toolbar-icon"><i class="bi bi-buildings-fill"></i></span>
+        <div>
+          <h2>Company Directory</h2>
+          <p>{{ filteredCompanies.length }} of {{ companies.length }} companies displayed</p>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label class="search-field">
+          <i class="bi bi-search"></i>
+          <input
+            type="search"
+            [(ngModel)]="searchTerm"
+            placeholder="Search company, code, email or location"
+            aria-label="Search companies" />
+        </label>
+
+        <label class="filter-select">
+          <i class="bi bi-diagram-3"></i>
+          <select [(ngModel)]="selectedCompanyType" aria-label="Filter by company type">
+            <option value="ALL">All company types</option>
+            <option value="PLATFORM">Platform</option>
+            <option value="VENDOR">Vendor</option>
+            <option value="BUYER">Buyer</option>
+          </select>
+        </label>
+
+        <label class="filter-select">
+          <i class="bi bi-activity"></i>
+          <select [(ngModel)]="selectedStatus" aria-label="Filter by status">
+            <option value="ALL">All statuses</option>
+            <option value="ACTIVE">Active</option>
+            <option value="INACTIVE">Inactive</option>
+            <option value="SUSPENDED">Suspended</option>
+            <option value="DELETED">Deleted</option>
+          </select>
+        </label>
+
+        <button type="button" class="clear-button" *ngIf="hasActiveFilters" (click)="clearFilters()">
+          <i class="bi bi-x-circle"></i> Clear
+        </button>
+
+        <button type="button" class="toolbar-refresh" (click)="refreshData()" [disabled]="loading">
+          <i class="bi bi-arrow-clockwise" [class.spinning]="loading"></i> Refresh
+        </button>
+
+        <a class="toolbar-add" routerLink="/admin/companies/create">
+          <i class="bi bi-building-add"></i> Add Company
+        </a>
+      </div>
+    </div>
+
+    <div class="loading-state" *ngIf="loading">
+      <span class="loading-spinner"></span>
+      <strong>Loading company directory</strong>
+      <p>Synchronizing marketplace organizations...</p>
+    </div>
+
+    <div class="table-responsive" *ngIf="!loading && filteredCompanies.length">
+      <table class="company-table">
+        <thead>
+          <tr>
+            <th>Company identity</th>
+            <th>Contact</th>
+            <th>Location</th>
+            <th>Company type</th>
+            <th>Status</th>
+            <th class="actions-column">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let company of filteredCompanies; trackBy: trackByCompanyId">
+            <td>
+              <div class="company-identity">
+                <span class="company-avatar" [ngClass]="'avatar-' + company.companyType.toLowerCase()">
+                  <img *ngIf="company.logoUrl" [src]="company.logoUrl" [alt]="company.companyName" />
+                  <span *ngIf="!company.logoUrl">{{ getInitials(company.companyName) }}</span>
+                </span>
+                <div>
+                  <strong>{{ company.companyName }}</strong>
+                  <span>{{ company.companyCode }}</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="contact-cell">
+                <span><i class="bi bi-envelope"></i> {{ company.email || 'No email provided' }}</span>
+                <span><i class="bi bi-telephone"></i> {{ company.phone || 'No phone provided' }}</span>
+              </div>
+            </td>
+            <td>
+              <div class="location-cell">
+                <i class="bi bi-geo-alt-fill"></i>
+                <div>
+                  <strong>{{ company.city || company.district || 'Location unavailable' }}</strong>
+                  <span>{{ company.country || 'Country unavailable' }}</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="type-badge" [ngClass]="'type-' + company.companyType.toLowerCase()">
+                <i class="bi" [ngClass]="getCompanyTypeIcon(company.companyType)"></i>
+                {{ getCompanyTypeLabel(company.companyType) }}
+              </span>
+            </td>
+            <td>
+              <div class="position-relative">
+                <button
+                  type="button"
+                  class="status-badge status-trigger"
+                  [ngClass]="'status-' + company.status.toLowerCase()"
+                  (click)="toggleStatusDropdown(company.id)">
+                  <span></span>{{ getStatusLabel(company.status) }} <i class="bi bi-chevron-down"></i>
+                </button>
+                <div *ngIf="openStatusDropdownId === company.id" class="status-menu">
+                  <button *ngIf="company.status !== 'ACTIVE'" type="button" (click)="changeCompanyStatus(company, 'ACTIVE')">Active</button>
+                  <button *ngIf="company.status !== 'INACTIVE'" type="button" (click)="changeCompanyStatus(company, 'INACTIVE')">Inactive</button>
+                  <button *ngIf="company.status !== 'SUSPENDED'" type="button" (click)="changeCompanyStatus(company, 'SUSPENDED')">Suspended</button>
+                  <button *ngIf="company.status !== 'DELETED'" type="button" (click)="changeCompanyStatus(company, 'DELETED')">Deleted</button>
+                </div>
+              </div>
+            </td>
+            <td class="actions-column">
+              <div class="actions">
+                <a class="action secondary" [routerLink]="['/admin/companies/details', company.id]"><i class="bi bi-eye"></i></a>
+                <a class="action" [routerLink]="['/admin/companies/edit', company.id]"><i class="bi bi-pencil"></i></a>
+                <button type="button" class="action danger" (click)="deleteCompany(company)"><i class="bi bi-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="empty-state" *ngIf="!loading && !filteredCompanies.length">
+      <span><i class="bi bi-buildings"></i></span>
+      <h3>{{ companies.length ? 'No companies match your filters' : 'No companies found' }}</h3>
+      <p>{{ companies.length ? 'Adjust or clear the current search filters.' : 'Create the first organization for your marketplace.' }}</p>
+      <button type="button" *ngIf="companies.length" (click)="clearFilters()">Clear filters</button>
+      <a *ngIf="!companies.length" routerLink="/admin/companies/create">Add first company</a>
+    </div>
+  </section>
+</div>

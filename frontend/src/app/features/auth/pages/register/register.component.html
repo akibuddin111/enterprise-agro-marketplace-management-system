@@ -1,0 +1,160 @@
+<div class="register-page">
+  <section class="brand-panel">
+    <div class="brand-glow glow-one"></div>
+    <div class="brand-glow glow-two"></div>
+
+    <button type="button" class="brand-mark" (click)="navigateToHome()">
+      <span><i class="bi bi-flower3"></i></span>
+      <div>
+        <strong>KrishiSheba</strong>
+        <small>Enterprise Agro-Marketplace</small>
+      </div>
+    </button>
+
+    <div class="brand-content">
+      <span class="eyebrow"><i class="bi bi-stars"></i> BUILD BETTER AGRO PARTNERSHIPS</span>
+      <h1>Grow your business across Bangladesh's connected agro marketplace.</h1>
+      <p>Join a trusted B2B network built for professional buyers, verified suppliers, and efficient agricultural trade.</p>
+
+      <div class="benefits-list">
+        <article class="benefit-item">
+          <span><i class="bi bi-buildings-fill"></i></span>
+          <div>
+            <h2>Verified business network</h2>
+            <p>Connect with qualified agricultural organizations and commercial partners.</p>
+          </div>
+        </article>
+        <article class="benefit-item">
+          <span><i class="bi bi-diagram-3-fill"></i></span>
+          <div>
+            <h2>Connected operations</h2>
+            <p>Coordinate products, quotations, orders, inventory, and logistics in one place.</p>
+          </div>
+        </article>
+        <article class="benefit-item">
+          <span><i class="bi bi-shield-lock-fill"></i></span>
+          <div>
+            <h2>Enterprise-grade controls</h2>
+            <p>Operate securely with role-based access and controlled marketplace workflows.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <div class="trust-strip">
+      <span><i class="bi bi-patch-check-fill"></i> Verified ecosystem</span>
+      <span><i class="bi bi-lock-fill"></i> Secure access</span>
+      <span><i class="bi bi-headset"></i> Business support</span>
+    </div>
+  </section>
+
+  <main class="form-panel">
+    <div class="mobile-brand">
+      <span><i class="bi bi-flower3"></i></span>
+      <strong>KrishiSheba</strong>
+    </div>
+
+    <div class="register-card">
+      <header class="register-header">
+        <span class="form-kicker">BUSINESS REGISTRATION</span>
+        <h1>Create your marketplace account</h1>
+        <p>Enter your business information to begin your KrishiSheba registration.</p>
+      </header>
+
+      <form class="register-form" (ngSubmit)="submitRegistration()">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="firstName">First Name</label>
+            <div class="input-shell">
+              <i class="bi bi-person"></i>
+              <input type="text" id="firstName" name="firstName" required placeholder="First name">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="lastName">Last Name</label>
+            <div class="input-shell">
+              <i class="bi bi-person"></i>
+              <input type="text" id="lastName" name="lastName" required placeholder="Last name">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <div class="input-shell">
+            <i class="bi bi-envelope"></i>
+            <input type="email" id="email" name="email" required placeholder="your@email.com">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="company">Company Name</label>
+          <div class="input-shell">
+            <i class="bi bi-buildings"></i>
+            <input type="text" id="company" name="company" required placeholder="Your Company Ltd.">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="businessType">Business Type</label>
+            <div class="input-shell select-shell">
+              <i class="bi bi-briefcase"></i>
+              <select id="businessType" name="businessType" required>
+                <option value="">Select business type</option>
+                <option value="supplier">Supplier (Vendor)</option>
+                <option value="buyer">Buyer (Company)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <div class="input-shell">
+              <i class="bi bi-telephone"></i>
+              <input type="tel" id="phone" name="phone" required placeholder="+880 1234-567890">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="password">Password</label>
+            <div class="input-shell">
+              <i class="bi bi-lock"></i>
+              <input type="password" id="password" name="password" required placeholder="Create password">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="confirmPassword">Confirm Password</label>
+            <div class="input-shell">
+              <i class="bi bi-shield-check"></i>
+              <input type="password" id="confirmPassword" name="confirmPassword" required placeholder="Confirm password">
+            </div>
+          </div>
+        </div>
+
+        <label class="terms-agreement" for="terms">
+          <input type="checkbox" id="terms" name="terms" required>
+          <span class="custom-checkbox"><i class="bi bi-check-lg"></i></span>
+          <span>I agree to the <a (click)="navigateToContact(); $event.preventDefault()">Terms of Service</a> and <a (click)="navigateToContact(); $event.preventDefault()">Privacy Policy</a>.</span>
+        </label>
+
+        <button type="submit" class="btn-register">
+          <span>Create Business Account</span>
+          <i class="bi bi-arrow-right"></i>
+        </button>
+      </form>
+
+      <div class="account-links">
+        <p>Already registered? <button type="button" (click)="navigateToLogin()">Sign in to your account</button></p>
+        <button type="button" class="back-link" (click)="navigateToHome()"><i class="bi bi-arrow-left"></i> Back to home</button>
+      </div>
+    </div>
+
+    <footer class="form-footer">
+      <span>Protected enterprise registration</span>
+      <span><i class="bi bi-shield-check"></i> KrishiSheba 2026</span>
+    </footer>
+  </main>
+</div>

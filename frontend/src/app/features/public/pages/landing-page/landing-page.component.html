@@ -1,0 +1,326 @@
+<!-- Public landing page -->
+<div class="landing-page">
+  <header class="landing-header">
+    <div class="container">
+      <nav class="navbar">
+        <button class="nav-brand" type="button" (click)="navigateToRegister()">
+          <span class="brand-mark"><i class="bi bi-flower3"></i></span>
+          <span>
+            <strong>KrishiSheba</strong>
+            <small>B2B Agro Marketplace</small>
+          </span>
+        </button>
+
+        <div class="nav-links">
+          <a href="#marketplace">Marketplace</a>
+          <a href="#platform">Platform</a>
+          <a href="#roles">Solutions</a>
+          <a (click)="navigateToAbout()">About</a>
+          <a (click)="navigateToContact()">Contact</a>
+        </div>
+
+        <div class="nav-actions">
+          <ng-container *ngIf="!isAuthenticated">
+            <button (click)="navigateToLogin()" class="btn-login">Login</button>
+            <button (click)="navigateToRegister()" class="btn-register">Register</button>
+          </ng-container>
+
+          <div class="profile-dropdown" *ngIf="isAuthenticated">
+            <button class="btn-profile" (click)="toggleProfileDropdown()">
+              <i class="bi bi-person-circle"></i>
+              <span>{{ userDisplayName }}</span>
+              <i class="bi bi-chevron-down"></i>
+            </button>
+            <div class="dropdown-menu" [class.show]="isProfileDropdownOpen" *ngIf="isProfileDropdownOpen">
+              <a class="dropdown-item" (click)="goToDashboard()">
+                <i class="bi bi-speedometer2"></i> Dashboard
+              </a>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item" (click)="logout()">
+                <i class="bi bi-box-arrow-right"></i> Logout
+              </a>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-section">
+      <div class="hero-backdrop"></div>
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <span class="eyebrow"><i class="bi bi-shield-check"></i> Enterprise agro commerce operations</span>
+          <h1>Run procurement, supply, inventory, orders, invoices, and payments in one B2B agro marketplace.</h1>
+          <p>
+            Connect verified buyers and suppliers with a marketplace experience built for agricultural products,
+            bulk quotations, controlled fulfillment, and financial visibility.
+          </p>
+
+          <div class="hero-actions">
+            <button (click)="navigateToRegister()" class="btn-primary">
+              Start marketplace access <i class="bi bi-arrow-right"></i>
+            </button>
+            <a href="#marketplace" class="btn-secondary">
+              Explore products <i class="bi bi-grid"></i>
+            </a>
+          </div>
+
+          <div class="trust-strip">
+            <span><i class="bi bi-check-circle-fill"></i> Verified catalog data</span>
+            <span><i class="bi bi-check-circle-fill"></i> Role-based operations</span>
+            <span><i class="bi bi-check-circle-fill"></i> Order-to-cash workflow</span>
+          </div>
+        </div>
+
+        <div class="hero-command">
+          <div class="command-header">
+            <span>Marketplace Control</span>
+            <strong>Live workflow view</strong>
+          </div>
+          <div class="command-metrics">
+            <div>
+              <span>RFQ pipeline</span>
+              <strong>148</strong>
+            </div>
+            <div>
+              <span>Active SKUs</span>
+              <strong>2.4K</strong>
+            </div>
+            <div>
+              <span>Fulfillment</span>
+              <strong>96%</strong>
+            </div>
+          </div>
+          <div class="command-flow">
+            <div><i class="bi bi-search"></i><span>Discover</span></div>
+            <div><i class="bi bi-file-earmark-text"></i><span>Quote</span></div>
+            <div><i class="bi bi-box-seam"></i><span>Order</span></div>
+            <div><i class="bi bi-receipt"></i><span>Invoice</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="metrics-section">
+      <div class="container metrics-grid">
+        <div class="metric-item">
+          <span>Core modules</span>
+          <strong>12+</strong>
+          <p>Catalog, quotation, inventory, shipment, finance, and admin workflows.</p>
+        </div>
+        <div class="metric-item">
+          <span>Procurement model</span>
+          <strong>B2B</strong>
+          <p>Designed around bulk buying, vendor governance, and role-specific access.</p>
+        </div>
+        <div class="metric-item">
+          <span>Operational state</span>
+          <strong>Live</strong>
+          <p>Products, stock, orders, invoices, and payments stay connected.</p>
+        </div>
+        <div class="metric-item">
+          <span>Visibility</span>
+          <strong>360</strong>
+          <p>Track every movement from product discovery to final collection.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="platform-section" id="platform">
+      <div class="container">
+        <div class="section-header left">
+          <span>Platform depth</span>
+          <h2>Everything an agro marketplace team needs to operate with control.</h2>
+          <p>Built around the real workflow of suppliers, buyers, inventory teams, finance users, and administrators.</p>
+        </div>
+
+        <div class="capability-grid">
+          <div class="capability-card">
+            <i class="bi bi-box-seam-fill"></i>
+            <h3>Structured Product Catalog</h3>
+            <p>Manage agricultural products with categories, brands, units, media, variants, and approval states.</p>
+          </div>
+          <div class="capability-card">
+            <i class="bi bi-file-earmark-text-fill"></i>
+            <h3>Quotation Workflow</h3>
+            <p>Support RFQ-style procurement with pricing, negotiation, and buyer-specific requests.</p>
+          </div>
+          <div class="capability-card">
+            <i class="bi bi-boxes"></i>
+            <h3>Inventory Visibility</h3>
+            <p>Monitor stock, reservations, damages, reorder levels, and stock movement history.</p>
+          </div>
+          <div class="capability-card">
+            <i class="bi bi-truck"></i>
+            <h3>Order and Shipment Control</h3>
+            <p>Move from confirmed orders to logistics tracking with clear operational status.</p>
+          </div>
+          <div class="capability-card">
+            <i class="bi bi-receipt-cutoff"></i>
+            <h3>Invoice and Payment Flow</h3>
+            <p>Connect invoices, payment collection, allocation, and financial summaries in one process.</p>
+          </div>
+          <div class="capability-card">
+            <i class="bi bi-shield-lock-fill"></i>
+            <h3>Role-Based Access</h3>
+            <p>Separate buyer, supplier, and administrator workspaces with governed permissions.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="products-section" id="marketplace">
+      <div class="container">
+        <div class="section-header">
+          <span>Marketplace preview</span>
+          <h2>Featured agricultural products</h2>
+          <p>Browse product examples from the live catalog, including real product images and variant pricing where available.</p>
+        </div>
+
+        <div *ngIf="loadingProducts" class="loading-state">
+          <div class="spinner-border text-success" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+          <p>Loading marketplace products...</p>
+        </div>
+
+        <div class="products-grid" *ngIf="!loadingProducts && featuredProducts.length > 0">
+          <article class="product-card" *ngFor="let product of featuredProducts" (click)="openProductDetails(product)">
+            <div class="product-image-container">
+              <img
+                *ngIf="hasProductImage(product)"
+                [src]="getMainProductImage(product)"
+                [alt]="product.productName"
+                class="actual-product-image"
+                (error)="onImageError($event, product)">
+              <div *ngIf="!hasProductImage(product)" class="category-emoji">
+                {{ getCategoryImage(product.categoryName || '') }}
+              </div>
+              <span class="badge-category">{{ product.categoryName || 'General' }}</span>
+            </div>
+
+            <div class="product-content">
+              <h3>{{ product.productName }}</h3>
+              <p *ngIf="product.shortDescription">{{ product.shortDescription }}</p>
+
+              <div class="product-card-meta">
+                <span class="stock-pill" [ngClass]="getStockClass(product.availableStock || 0)">
+                  {{ getStockStatus(product.availableStock || 0) }}
+                </span>
+                <span *ngIf="product.brandName">{{ product.brandName }}</span>
+              </div>
+
+              <div class="price-row" *ngIf="getFeaturedProductPrice(product) as productPrice">
+                <span>From</span>
+                <strong>BDT {{ productPrice | number }}</strong>
+              </div>
+
+              <div class="product-actions">
+                <button class="btn-cart" (click)="addToCart(product, $event)" *ngIf="product.id">
+                  <i class="bi bi-cart-plus"></i> Add
+                </button>
+                <button class="btn-buy" (click)="buyNow(product, $event)" *ngIf="product.id">
+                  <i class="bi bi-lightning-charge"></i> Buy
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="no-products" *ngIf="!loadingProducts && featuredProducts.length === 0">
+          <i class="bi bi-inbox"></i>
+          <h3>No products available</h3>
+          <p>Check back soon as suppliers add products to the marketplace.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="workflow-section">
+      <div class="container workflow-grid">
+        <div class="workflow-copy">
+          <span>Operating model</span>
+          <h2>From sourcing to settlement, every step is connected.</h2>
+          <p>KrishiSheba brings buyer demand, supplier fulfillment, inventory control, and finance operations into a single marketplace workflow.</p>
+        </div>
+        <div class="workflow-steps">
+          <div class="workflow-step">
+            <strong>01</strong>
+            <div>
+              <h3>Discover and qualify products</h3>
+              <p>Buyers browse governed catalog records with vendor, brand, unit, and stock context.</p>
+            </div>
+          </div>
+          <div class="workflow-step">
+            <strong>02</strong>
+            <div>
+              <h3>Request quotes and confirm orders</h3>
+              <p>Teams move from RFQ to order with approval states and clear operational ownership.</p>
+            </div>
+          </div>
+          <div class="workflow-step">
+            <strong>03</strong>
+            <div>
+              <h3>Fulfill, invoice, and collect</h3>
+              <p>Shipments, invoices, payments, and receipts stay tied to the same transaction context.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="roles-section" id="roles">
+      <div class="container">
+        <div class="section-header">
+          <span>Role-based workspaces</span>
+          <h2>Purpose-built for marketplace teams</h2>
+        </div>
+        <div class="roles-grid">
+          <div class="role-panel">
+            <i class="bi bi-building-check"></i>
+            <h3>Suppliers</h3>
+            <p>Manage products, stock, quotations, orders, and shipment readiness.</p>
+          </div>
+          <div class="role-panel">
+            <i class="bi bi-bag-check"></i>
+            <h3>Buyers</h3>
+            <p>Browse products, request quotes, manage carts, place orders, and track procurement.</p>
+          </div>
+          <div class="role-panel">
+            <i class="bi bi-person-gear"></i>
+            <h3>Administrators</h3>
+            <p>Govern users, companies, vendors, catalog masters, approvals, and platform operations.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-section">
+      <div class="container cta-content">
+        <span>Ready for enterprise agro commerce?</span>
+        <h2>Build a connected marketplace operation for buyers, suppliers, and administrators.</h2>
+        <button (click)="navigateToRegister()" class="btn-primary">
+          Create access <i class="bi bi-arrow-right"></i>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <div class="container footer-content">
+      <div class="footer-brand">
+        <span class="brand-mark"><i class="bi bi-flower3"></i></span>
+        <div>
+          <h4>KrishiSheba</h4>
+          <p>Enterprise Agro-Marketplace</p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a (click)="navigateToAbout()">About</a>
+        <a (click)="navigateToContact()">Contact</a>
+        <a (click)="navigateToLogin()">Login</a>
+      </div>
+    </div>
+  </footer>
+</div>

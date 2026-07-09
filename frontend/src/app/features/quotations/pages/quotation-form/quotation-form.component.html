@@ -1,0 +1,40 @@
+<app-page-header
+  [title]="isEditMode ? 'Edit Quotation' : 'Create Quotation'"
+  subtitle="Create or update a company quotation before final approval and order conversion.">
+</app-page-header>
+
+<div class="card form-card">
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Quotation Code</label>
+        <input class="form-control" [(ngModel)]="quotation.quotationCode" name="quotationCode" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Company</label>
+        <select class="form-select" [(ngModel)]="quotation.companyId" name="companyId">
+          <option [ngValue]="undefined">Select Company</option>
+          <option *ngFor="let company of companies" [ngValue]="company.id">{{ company.companyName }}</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Workflow Status</label>
+        <select class="form-select" [(ngModel)]="quotation.workflowStatus" name="workflowStatus">
+          <option *ngFor="let status of availableWorkflowStatuses" [value]="status">{{ status }}</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Lifecycle Status</label>
+        <select class="form-select" [(ngModel)]="quotation.lifecycleStatus" name="lifecycleStatus">
+          <option *ngFor="let status of availableLifecycleStatuses" [value]="status">{{ status }}</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Valid Until</label>
+        <input class="form-control" type="date" [(ngModel)]="quotation.validUntil" name="validUntil" />
+      </div>
+    </div>
+
+    <app-form-actions (save)="save()" (reset)="reset()" (cancel)="cancel()"></app-form-actions>
+  </div>
+</div>

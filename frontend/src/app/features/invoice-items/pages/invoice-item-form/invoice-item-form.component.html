@@ -1,0 +1,36 @@
+<app-page-header
+  [title]="isEditMode ? 'Edit Invoice Item' : 'Create Invoice Item'"
+  subtitle="Add variant-level financial lines to the selected invoice.">
+</app-page-header>
+
+<div class="card form-card">
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Invoice ID</label>
+        <input class="form-control" type="number" [(ngModel)]="item.invoiceId" name="invoiceId" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Variant</label>
+        <select class="form-select" [(ngModel)]="item.variantId" name="variantId">
+          <option [ngValue]="undefined">Select Variant</option>
+          <option *ngFor="let variant of variants" [ngValue]="variant.id">{{ variant.variantCode }}</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Quantity</label>
+        <input class="form-control" type="number" [(ngModel)]="item.quantity" name="quantity" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Unit Price</label>
+        <input class="form-control" type="number" [(ngModel)]="item.unitPrice" name="unitPrice" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Total Price</label>
+        <input class="form-control" type="number" [(ngModel)]="item.totalPrice" name="totalPrice" />
+      </div>
+    </div>
+
+    <app-form-actions (save)="save()" (reset)="reset()" (cancel)="cancel()"></app-form-actions>
+  </div>
+</div>

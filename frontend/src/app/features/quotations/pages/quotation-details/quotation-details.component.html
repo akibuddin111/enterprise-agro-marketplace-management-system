@@ -1,0 +1,38 @@
+<app-page-header
+  title="Quotation Details"
+  subtitle="Review quotation ownership, validity window, and associated line items.">
+</app-page-header>
+
+<div class="row g-4" *ngIf="quotation as currentQuotation">
+  <div class="col-lg-8">
+    <div class="card details-card">
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-3">Quotation Code</dt>
+          <dd class="col-sm-9">{{ currentQuotation.quotationCode }}</dd>
+          <dt class="col-sm-3">Company</dt>
+          <dd class="col-sm-9">{{ currentQuotation.companyName || currentQuotation.companyId }}</dd>
+          <dt class="col-sm-3">Workflow Status</dt>
+          <dd class="col-sm-9">{{ currentQuotation.workflowStatus }}</dd>
+          <dt class="col-sm-3">Lifecycle Status</dt>
+          <dd class="col-sm-9">{{ currentQuotation.lifecycleStatus }}</dd>
+          <dt class="col-sm-3">Valid Until</dt>
+          <dd class="col-sm-9">{{ currentQuotation.validUntil | date: 'mediumDate' }}</dd>
+          <dt class="col-sm-3">Created At</dt>
+          <dd class="col-sm-9">{{ currentQuotation.createdAt | date: 'medium' }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card details-card">
+      <div class="card-body">
+        <h6 class="mb-3">Quotation Actions</h6>
+        <div class="d-grid gap-2">
+          <a class="btn btn-outline-primary" [routerLink]="['/admin/quotation-items/list', currentQuotation.id]">View Quotation Items</a>
+          <a class="btn btn-outline-secondary" [routerLink]="['/admin/quotation-items/create', currentQuotation.id]">Add Quotation Item</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

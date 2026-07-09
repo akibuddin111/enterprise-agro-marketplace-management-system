@@ -1,0 +1,135 @@
+<div class="user-form-page">
+  <section class="form-shell">
+    <header class="form-header">
+      <div class="header-copy">
+        <span class="header-icon"><i class="bi" [ngClass]="isEditMode ? 'bi-person-gear' : 'bi-person-plus-fill'"></i></span>
+        <div>
+          <span class="header-kicker">IDENTITY MANAGEMENT</span>
+          <h1>{{ isEditMode ? 'Edit User Account' : 'Create User Account' }}</h1>
+          <p>{{ isEditMode ? 'Update identity and account classification information.' : 'Add a new identity record to the enterprise marketplace.' }}</p>
+        </div>
+      </div>
+      <button type="button" class="back-button" (click)="cancel()">
+        <i class="bi bi-arrow-left"></i> Back to users
+      </button>
+    </header>
+
+    <div class="error-message" *ngIf="errorMessage">
+      <i class="bi bi-exclamation-octagon-fill"></i>
+      <span>{{ errorMessage }}</span>
+    </div>
+
+    <section class="form-content">
+      <div class="section-title">
+        <div>
+          <span>Account details</span>
+          <h2>User identity information</h2>
+        </div>
+        <span class="required-note"><i class="bi bi-info-circle"></i> Complete all account fields</span>
+      </div>
+
+      <div class="form-grid">
+        <div class="field-group">
+          <label for="userCode">User Code</label>
+          <div class="field-control">
+            <i class="bi bi-upc-scan"></i>
+            <input
+              id="userCode"
+              type="text"
+              [(ngModel)]="user.userCode"
+              name="userCode"
+              placeholder="e.g. USR-00001" />
+          </div>
+          <small>Unique identifier for this account</small>
+        </div>
+
+        <div class="field-group">
+          <label for="fullName">Full Name</label>
+          <div class="field-control">
+            <i class="bi bi-person"></i>
+            <input
+              id="fullName"
+              type="text"
+              [(ngModel)]="user.fullName"
+              name="fullName"
+              placeholder="Enter the user's full name" />
+          </div>
+          <small>Name displayed throughout the platform</small>
+        </div>
+
+        <div class="field-group">
+          <label for="email">Email Address</label>
+          <div class="field-control">
+            <i class="bi bi-envelope"></i>
+            <input
+              id="email"
+              type="email"
+              [(ngModel)]="user.email"
+              name="email"
+              placeholder="name@company.com" />
+          </div>
+          <small>Primary email used for communication</small>
+        </div>
+
+        <div class="field-group">
+          <label for="phone">Phone Number</label>
+          <div class="field-control">
+            <i class="bi bi-telephone"></i>
+            <input
+              id="phone"
+              type="tel"
+              [(ngModel)]="user.phone"
+              name="phone"
+              placeholder="+880 1XXX-XXXXXX" />
+          </div>
+          <small>Direct contact number for this user</small>
+        </div>
+
+        <div class="field-group">
+          <label for="userType">User Type</label>
+          <div class="field-control select-control">
+            <i class="bi bi-diagram-3"></i>
+            <select id="userType" [(ngModel)]="user.userType" name="userType">
+              <option value="PLATFORM">Platform</option>
+              <option value="VENDOR">Vendor</option>
+              <option value="BUYER_COMPANY">Buyer Company</option>
+            </select>
+            <i class="bi bi-chevron-down"></i>
+          </div>
+          <small>Determines the organization context</small>
+        </div>
+
+        <div class="field-group">
+          <label for="status">Account Status</label>
+          <div class="field-control select-control">
+            <i class="bi bi-activity"></i>
+            <select id="status" [(ngModel)]="user.status" name="status">
+              <option value="ACTIVE">Active</option>
+              <option value="INACTIVE">Inactive</option>
+              <option value="SUSPENDED">Suspended</option>
+            </select>
+            <i class="bi bi-chevron-down"></i>
+          </div>
+          <small>Controls whether the account can operate</small>
+        </div>
+      </div>
+
+      <div class="form-footer">
+        <div class="security-note">
+          <span><i class="bi bi-shield-check"></i></span>
+          <div>
+            <strong>Secure identity record</strong>
+            <small>User roles can be assigned from the User Directory after saving.</small>
+          </div>
+        </div>
+
+        <app-form-actions
+          [saveLabel]="isEditMode ? 'Update User' : 'Create User'"
+          (save)="save()"
+          (reset)="reset()"
+          (cancel)="cancel()">
+        </app-form-actions>
+      </div>
+    </section>
+  </section>
+</div>

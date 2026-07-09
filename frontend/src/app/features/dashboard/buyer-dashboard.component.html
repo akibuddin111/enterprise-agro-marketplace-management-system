@@ -1,0 +1,115 @@
+<div class="dashboard-container">
+  <!-- Dashboard Header -->
+  <div class="dashboard-header">
+    <div class="header-content">
+      <div>
+        <h2>Buyer Dashboard</h2>
+        <p class="text-muted">Welcome back! Here's your purchasing overview.</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn-primary">
+          <i class="bi bi-cart-plus"></i> Browse Products
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid" *ngIf="!liveDataUnavailable">
+    <div class="stat-card" *ngFor="let stat of stats">
+      <div class="stat-icon" [ngClass]="'stat-' + stat.colorClass">
+        <i [class]="stat.icon"></i>
+      </div>
+      <div class="stat-content">
+        <h3>{{ stat.value }}</h3>
+        <p>{{ stat.title }}</p>
+        <small class="text-success">{{ stat.growth }}</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Data Unavailable Message -->
+  <div class="alert alert-warning" *ngIf="liveDataUnavailable">
+    <i class="bi bi-exclamation-triangle"></i>
+    <strong>Live data unavailable.</strong> Using demo data. Connect to backend to see real statistics.
+  </div>
+
+  <!-- Pipeline and Actions -->
+  <div class="dashboard-row" *ngIf="!liveDataUnavailable">
+    <!-- Pipeline Overview -->
+    <div class="dashboard-card">
+      <div class="card-header">
+        <h4>Shopping Pipeline</h4>
+      </div>
+      <div class="pipeline-grid">
+        <div class="pipeline-item" *ngFor="let item of pipeline">
+          <div class="pipeline-value">{{ item.value }}</div>
+          <div class="pipeline-label">{{ item.label }}</div>
+          <small class="text-muted">{{ item.hint }}</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="dashboard-card">
+      <div class="card-header">
+        <h4>Quick Actions</h4>
+      </div>
+      <div class="actions-grid">
+        <a [routerLink]="action.route" class="action-item" *ngFor="let action of quickActions">
+          <i [class]="action.icon"></i>
+          <span>{{ action.label }}</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alerts and Recent Activity -->
+  <div class="dashboard-row" *ngIf="!liveDataUnavailable">
+    <!-- Operational Alerts -->
+    <div class="dashboard-card">
+      <div class="card-header">
+        <h4>Action Required</h4>
+      </div>
+      <div class="alerts-list">
+        <div class="alert-item" *ngFor="let alert of operationalAlerts">
+          <div class="alert-icon">
+            <i class="bi bi-exclamation-circle"></i>
+          </div>
+          <div class="alert-content">
+            <h5>{{ alert.title }}</h5>
+            <p>{{ alert.detail }}</p>
+          </div>
+          <a [routerLink]="alert.route" class="alert-action">View</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="dashboard-card">
+      <div class="card-header">
+        <h4>Recent Activity</h4>
+      </div>
+      <div class="activity-list">
+        <div class="activity-item" *ngFor="let item of recentExecutions">
+          <div class="activity-icon">
+            <i class="bi bi-file-earmark-text"></i>
+          </div>
+          <div class="activity-content">
+            <div class="activity-code">{{ item.code }}</div>
+            <div class="activity-details">
+              <span class="activity-type">{{ item.type }}</span>
+              <span class="activity-party">{{ item.party }}</span>
+            </div>
+            <div class="activity-status" [ngClass]="'status-' + item.status.toLowerCase()">
+              {{ item.status }}
+            </div>
+          </div>
+          <a [routerLink]="item.route" class="activity-action">
+            <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

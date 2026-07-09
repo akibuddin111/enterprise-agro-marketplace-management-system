@@ -1,0 +1,38 @@
+<app-page-header
+  title="Cart Management"
+  subtitle="Review company-owned procurement carts before quotation or order conversion."
+  actionLabel="Create Cart"
+  actionRoute="/admin/carts/create">
+</app-page-header>
+
+<div class="card admin-card">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Cart Code</th>
+            <th>Company</th>
+            <th>User</th>
+            <th>Status</th>
+            <th>Created At</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let cart of carts">
+            <td>{{ cart.cartCode }}</td>
+            <td>{{ cart.companyName || cart.companyId }}</td>
+            <td>{{ cart.userName || cart.userId || 'Company-owned' }}</td>
+            <td><span class="badge bg-success-subtle text-success">{{ cart.status }}</span></td>
+            <td>{{ cart.createdAt | date: 'mediumDate' }}</td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-dark me-2" [routerLink]="['/admin/carts/details', cart.id]">Details</a>
+              <a class="btn btn-sm btn-outline-primary" [routerLink]="['/admin/carts/edit', cart.id]">Edit</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

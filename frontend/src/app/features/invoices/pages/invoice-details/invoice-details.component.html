@@ -1,0 +1,147 @@
+<div class="invoice-workspace">
+  <div class="loading-state" *ngIf="loading">
+    <span class="loading-spinner"></span>
+    <strong>Loading invoice</strong>
+    <p>Synchronizing billing and settlement information...</p>
+  </div>
+
+  <div class="error-banner" *ngIf="errorMessage && !loading">
+    <i class="bi bi-exclamation-octagon-fill"></i>
+    <span>{{ errorMessage }}</span>
+    <button type="button" (click)="loadInvoice()">Try again</button>
+  </div>
+
+  <ng-container *ngIf="invoice as currentInvoice">
+    <section class="invoice-header">
+      <div class="invoice-identity">
+        <span class="invoice-icon"><i class="bi bi-receipt-cutoff"></i></span>
+        <div>
+          <div class="identity-meta">
+            <span>ENTERPRISE INVOICE</span>
+            <span class="status-pill" [ngClass]="currentInvoice.lifecycleStatus.toLowerCase()">
+              <i class="bi bi-circle-fill"></i>{{ formatStatus(currentInvoice.lifecycleStatus) }}
+            </span>
+          </div>
+          <h1>{{ currentInvoice.invoiceCode }}</h1>
+          <p>
+            <i class="bi bi-buildings"></i> {{ currentInvoice.companyName || currentInvoice.companyId || 'Buyer company' }}
+            <span></span>
+            <i class="bi bi-bag-check"></i> {{ currentInvoice.orderCode || currentInvoice.orderId || 'No order linked' }}
+          </p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <a class="action-button ghost" routerLink="/admin/invoices/list"><i class="bi bi-arrow-left"></i> Back</a>
+        <button type="button" class="action-button ghost" (click)="loadInvoice()"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+        <a class="action-button edit" [routerLink]="['/admin/invoices/edit', currentInvoice.id]"><i class="bi bi-pencil-square"></i> Edit</a>
+        <a class="action-button print" [routerLink]="['/admin/invoices', currentInvoice.id, 'print']"><i class="bi bi-printer-fill"></i> Print Invoice</a>
+      </div>
+    </section>
+
+    <section class="summary-grid">
+      <article class="summary-card total">
+        <span class="summary-icon"><i class="bi bi-cash-stack"></i></span>
+        <div><small>Grand total</small><strong>BDT {{ formatAmount(currentInvoice.grandTotal) }}</strong><p>Total invoice value</p></div>
+      </article>
+      <article class="summary-card paid">
+        <span class="summary-icon"><i class="bi bi-check2-circle"></i></span>
+        <div><small>Amount paid</small><strong>BDT {{ formatAmount(currentInvoice.paidTotal) }}</strong><p>{{ paymentProgress }}% collected</p></div>
+      </article>
+      <article class="summary-card due">
+        <span class="summary-icon"><i class="bi bi-hourglass-split"></i></span>
+        <div><small>Amount due</small><strong>BDT {{ formatAmount(currentInvoice.dueTotal) }}</strong><p>Outstanding receivable</p></div>
+      </article>
+      <article class="summary-card deadline">
+        <span class="summary-icon"><i class="bi bi-calendar2-week"></i></span>
+        <div><small>Payment deadline</small><strong>{{ currentInvoice.dueDate | date:'mediumDate' }}</strong><p>{{ dueDateMessage }}</p></div>
+      </article>
+    </section>
+
+    <section class="finance-grid">
+      <article class="panel collection-panel">
+        <div class="section-heading">
+          <div><span class="section-kicker">Collection health</span><h2>Payment progress</h2></div>
+          <span class="financial-badge" [ngClass]="currentInvoice.financialStatus.toLowerCase()">{{ formatStatus(currentInvoice.financialStatus) }}</span>
+        </div>
+        <div class="collection-layout">
+          <div class="progress-ring" [style.--progress]="paymentProgress">
+            <div><strong>{{ paymentProgress }}%</strong><small>collected</small></div>
+          </div>
+          <div class="collection-details">
+            <div><span>Invoice value</span><strong>BDT {{ currentInvoice.grandTotal || 0 | number:'1.0-2' }}</strong></div>
+            <div><span>Collected</span><strong class="green">BDT {{ currentInvoice.paidTotal || 0 | number:'1.0-2' }}</strong></div>
+            <div><span>Outstanding</span><strong class="orange">BDT {{ currentInvoice.dueTotal || 0 | number:'1.0-2' }}</strong></div>
+            <div class="progress-track"><span [style.width.%]="paymentProgress"></span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel context-panel">
+        <div class="section-heading">
+          <div><span class="section-kicker">Billing context</span><h2>Invoice information</h2></div>
+        </div>
+        <div class="context-list">
+          <div><span class="context-icon blue"><i class="bi bi-buildings"></i></span><div><small>Billed company</small><strong>{{ currentInvoice.companyName || currentInvoice.companyId || 'Not assigned' }}</strong></div></div>
+          <div><span class="context-icon purple"><i class="bi bi-bag-check"></i></span><div><small>Order reference</small><strong>{{ currentInvoice.orderCode || currentInvoice.orderId || 'Not linked' }}</strong></div></div>
+          <div><span class="context-icon amber"><i class="bi bi-calendar-check"></i></span><div><small>Invoice date</small><strong>{{ currentInvoice.invoiceDate | date:'mediumDate' }}</strong></div></div>
+          <div><span class="context-icon red"><i class="bi bi-calendar-x"></i></span><div><small>Due date</small><strong>{{ currentInvoice.dueDate | date:'mediumDate' }}</strong></div></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="items-panel">
+      <div class="section-heading">
+        <div><span class="section-kicker">Charge breakdown</span><h2>Invoice items</h2></div>
+        <div class="section-actions">
+          <a [routerLink]="['/admin/invoice-items/list', currentInvoice.id]">Manage items <i class="bi bi-arrow-up-right"></i></a>
+          <a class="add-item" [routerLink]="['/admin/invoice-items/create', currentInvoice.id]"><i class="bi bi-plus-lg"></i> Add item</a>
+        </div>
+      </div>
+
+      <div class="items-table-wrap" *ngIf="currentInvoice.items && currentInvoice.items.length; else noItems">
+        <table class="items-table">
+          <thead><tr><th>#</th><th>Product / Variant</th><th>Quantity</th><th>Unit price</th><th>Line total</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let item of currentInvoice.items; let i = index">
+              <td><span class="line-number">{{ i + 1 }}</span></td>
+              <td><div class="item-identity"><span><i class="bi bi-box-seam"></i></span><div><strong>{{ item.productName || 'Invoice item' }}</strong><small>{{ item.variantCode || item.variantId || 'No variant code' }}</small></div></div></td>
+              <td>{{ item.quantity }}</td>
+              <td>BDT {{ item.unitPrice || 0 | number:'1.0-2' }}</td>
+              <td><strong>BDT {{ item.totalPrice || 0 | number:'1.0-2' }}</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ng-template #noItems>
+        <div class="empty-items">
+          <span><i class="bi bi-cart-x"></i></span>
+          <div><strong>No embedded invoice items</strong><p>Use the item manager to review or add line items for this invoice.</p></div>
+          <a [routerLink]="['/admin/invoice-items/list', currentInvoice.id]">Open item manager</a>
+        </div>
+      </ng-template>
+    </section>
+
+    <section class="bottom-grid">
+      <article class="panel totals-panel">
+        <div class="section-heading"><div><span class="section-kicker">Financial calculation</span><h2>Invoice totals</h2></div></div>
+        <div class="totals-list">
+          <div><span>Subtotal</span><strong>BDT {{ currentInvoice.subtotal || 0 | number:'1.0-2' }}</strong></div>
+          <div><span>Tax total</span><strong>+ BDT {{ currentInvoice.taxTotal || 0 | number:'1.0-2' }}</strong></div>
+          <div><span>Discount</span><strong class="discount">- BDT {{ currentInvoice.discountTotal || 0 | number:'1.0-2' }}</strong></div>
+          <div class="grand-total"><span>Grand total</span><strong>BDT {{ currentInvoice.grandTotal || 0 | number:'1.0-2' }}</strong></div>
+        </div>
+      </article>
+
+      <article class="panel timeline-panel">
+        <div class="section-heading"><div><span class="section-kicker">Invoice lifecycle</span><h2>Activity timeline</h2></div></div>
+        <div class="timeline">
+          <div class="timeline-item complete"><span><i class="bi bi-file-earmark-plus"></i></span><div><strong>Invoice created</strong><p>{{ currentInvoice.createdAt ? (currentInvoice.createdAt | date:'medium') : 'Creation time unavailable' }}</p></div></div>
+          <div class="timeline-item complete"><span><i class="bi bi-send-check"></i></span><div><strong>{{ formatStatus(currentInvoice.lifecycleStatus) }}</strong><p>Current invoice lifecycle status.</p></div></div>
+          <div class="timeline-item" [class.complete]="paymentProgress > 0"><span><i class="bi bi-credit-card"></i></span><div><strong>Payment collection</strong><p>BDT {{ currentInvoice.paidTotal || 0 | number:'1.0-2' }} received.</p></div></div>
+          <div class="timeline-item" [class.complete]="paymentProgress >= 100"><span><i class="bi bi-check2-circle"></i></span><div><strong>Settlement complete</strong><p>{{ paymentProgress >= 100 ? 'Invoice has been fully settled.' : 'Outstanding balance remains.' }}</p></div></div>
+        </div>
+      </article>
+    </section>
+  </ng-container>
+</div>

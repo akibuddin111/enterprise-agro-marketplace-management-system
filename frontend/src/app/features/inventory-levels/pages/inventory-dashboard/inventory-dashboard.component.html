@@ -1,0 +1,247 @@
+<div class="inventory-dashboard">
+  <app-page-header
+    title="Inventory Management Dashboard"
+    subtitle="Track stock levels, movements, and inventory changes in real-time">
+    <div class="page-actions">
+      <button class="btn btn-outline-primary" (click)="refreshData()">
+        <i class="bi bi-arrow-clockwise me-2"></i>Refresh
+      </button>
+      <button class="btn btn-outline-secondary" (click)="navigateToProducts()">
+        <i class="bi bi-box-seam me-2"></i>Manage Products
+      </button>
+      <button class="btn btn-outline-info" (click)="navigateToTransactions()">
+        <i class="bi bi-list-ul me-2"></i>All Transactions
+      </button>
+    </div>
+  </app-page-header>
+
+  <!-- Summary Cards -->
+  <div class="row g-3 g-xl-4 mb-4 summary-row">
+    <div class="col-sm-6 col-xl-3">
+      <div class="card inventory-summary-card">
+        <div class="card-body">
+          <div class="summary-content">
+            <div>
+              <h6>Total Products</h6>
+              <h3>{{ totalProducts }}</h3>
+            </div>
+            <div class="summary-icon bg-primary">
+              <i class="bi bi-box-seam"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+      <div class="card inventory-summary-card warning">
+        <div class="card-body">
+          <div class="summary-content">
+            <div>
+              <h6>Low Stock Items</h6>
+              <h3 class="text-warning">{{ lowStockProducts }}</h3>
+            </div>
+            <div class="summary-icon bg-warning">
+              <i class="bi bi-exclamation-triangle"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+      <div class="card inventory-summary-card danger">
+        <div class="card-body">
+          <div class="summary-content">
+            <div>
+              <h6>Out of Stock</h6>
+              <h3 class="text-danger">{{ outOfStockProducts }}</h3>
+            </div>
+            <div class="summary-icon bg-danger">
+              <i class="bi bi-x-circle"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+      <div class="card inventory-summary-card info">
+        <div class="card-body">
+          <div class="summary-content">
+            <div>
+              <h6>Today's Stock Changes</h6>
+              <h3 class="text-info">{{ todayStockChanges }}</h3>
+            </div>
+            <div class="summary-icon bg-info">
+              <i class="bi bi-arrow-left-right"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Current Inventory Levels -->
+    <div class="col-lg-8">
+      <div class="card inventory-card">
+        <div class="card-header">
+          <h5><i class="bi bi-box-seam me-2"></i>Current Inventory Levels</h5>
+          <span class="dashboard-count">{{ inventoryLevels.length }} Items</span>
+        </div>
+        <div class="card-body">
+          <!-- Loading State -->
+          <div *ngIf="loadingInventory" class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2 text-muted">Loading inventory data...</p>
+          </div>
+
+          <!-- Inventory List -->
+          <div class="inventory-list" *ngIf="!loadingInventory">
+            <div class="inventory-list-header" *ngIf="inventoryLevels.length > 0">
+              <span>Product</span>
+              <span>Stock</span>
+              <span>Status</span>
+            </div>
+
+            <div *ngFor="let inventory of inventoryLevels" class="inventory-list-item">
+              <div class="inventory-product">
+                <strong>{{ inventory.productName }}</strong>
+                <div class="inventory-meta">
+                  <span class="variant-chip">{{ inventory.productVariantCode }}</span>
+                  <span>{{ inventory.warehouseName }}</span>
+                </div>
+              </div>
+
+              <div class="inventory-quantities">
+                <div class="quantity-block primary">
+                  <span>Available</span>
+                  <strong [class]="getStockStatusClass(inventory) === 'out-of-stock' ? 'text-danger' : getStockStatusClass(inventory) === 'low-stock' ? 'text-warning' : 'text-success'">
+                    {{ inventory.availableQty }}
+                  </strong>
+                </div>
+                <div class="quantity-block">
+                  <span>Reserved</span>
+                  <strong>{{ inventory.reservedQty }}</strong>
+                </div>
+                <div class="quantity-block">
+                  <span>Damaged</span>
+                  <strong class="text-danger">{{ inventory.damagedQty }}</strong>
+                </div>
+                <div class="quantity-block">
+                  <span>Reorder</span>
+                  <strong>{{ inventory.reorderLevel }}</strong>
+                </div>
+              </div>
+
+              <div class="inventory-status">
+                <span class="badge" [ngClass]="getStockStatusClass(inventory)">
+                  {{ getStockStatusText(inventory) }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Empty State -->
+            <div *ngIf="inventoryLevels.length === 0" class="text-center py-5">
+              <i class="bi bi-inbox empty-icon"></i>
+              <p class="text-muted mt-3">No inventory data available</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Stock Changes -->
+    <div class="col-lg-4">
+      <div class="card inventory-card">
+        <div class="card-header">
+          <h5><i class="bi bi-arrow-left-right me-2"></i>Recent Stock Changes</h5>
+          <span class="dashboard-count info">{{ recentTransactions.length }} Transactions</span>
+        </div>
+        <div class="card-body">
+          <!-- Loading State -->
+          <div *ngIf="loadingTransactions" class="text-center py-5">
+            <div class="spinner-border text-info" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2 text-muted">Loading transactions...</p>
+          </div>
+
+          <!-- Transactions List -->
+          <div class="transactions-list" *ngIf="!loadingTransactions">
+            <div *ngIf="recentTransactions.length > 0">
+              <div *ngFor="let transaction of recentTransactions" class="transaction-item mb-3">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div class="flex-grow-1">
+                    <div class="d-flex align-items-center mb-1">
+                      <span class="badge me-2" [ngClass]="getTransactionTypeBadge(transaction.transactionType)">
+                        {{ transaction.transactionType }}
+                      </span>
+                      <small class="text-muted">{{ transaction.createdAt | date:'short' }}</small>
+                    </div>
+                    <h6 class="mb-1">{{ transaction.productName }}</h6>
+                    <div class="small text-muted mb-1">
+                      <span class="variant-chip">{{ transaction.variantCode }}</span>
+                      <span class="mx-1">•</span>
+                      <span>{{ transaction.warehouseName }}</span>
+                    </div>
+                    <div class="transaction-details">
+                      <div class="d-flex justify-content-between">
+                        <small class="text-muted">Before: {{ transaction.beforeQuantity }}</small>
+                        <i class="bi bi-arrow-right text-muted mx-2"></i>
+                        <small class="text-muted">After: {{ transaction.afterQuantity }}</small>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="quantity-change text-end">
+                    <div class="fw-bold" [ngClass]="getQuantityChangeClass(transaction.quantityChange)">
+                      <i class="bi" [ngClass]="getTransactionTypeIcon(transaction.transactionType)"></i>
+                      {{ formatQuantityChange(transaction.quantityChange) }}
+                    </div>
+                    <small class="text-muted d-block">{{ transaction.referenceType }}</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Empty State -->
+            <div *ngIf="recentTransactions.length === 0" class="text-center py-5">
+              <i class="bi bi-arrow-left-right empty-icon"></i>
+              <p class="text-muted mt-3">No recent transactions</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Low Stock Alert -->
+      <div class="card inventory-card mt-4" *ngIf="lowStockProducts > 0">
+        <div class="card-header alert-header">
+          <h6><i class="bi bi-exclamation-triangle me-2"></i>Low Stock Alert</h6>
+        </div>
+        <div class="card-body">
+          <div *ngFor="let inventory of inventoryLevels | slice:0:3" class="low-stock-item mb-2">
+            <div *ngIf="inventory.availableQty > 0 && inventory.availableQty <= inventory.reorderLevel">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <strong>{{ inventory.productName }}</strong>
+                  <div class="small text-muted">{{ inventory.productVariantCode }}</div>
+                </div>
+                <div class="text-end">
+                  <span class="badge bg-warning">{{ inventory.availableQty }} left</span>
+                  <div class="small text-muted">Reorder at: {{ inventory.reorderLevel }}</div>
+                </div>
+              </div>
+              <div class="progress mt-1" style="height: 6px;">
+                <div class="progress-bar bg-warning"
+                     [style.width.%]="getLowStockPercentage(inventory)"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,39 @@
+<app-page-header
+  title="Inventory Levels"
+  subtitle="Review available and reserved stock by product variant and warehouse location.">
+</app-page-header>
+
+<div class="card admin-card">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Variant</th>
+            <th>Warehouse</th>
+            <th>Available</th>
+            <th>Reserved</th>
+            <th>Reorder Level</th>
+            <th>Lifecycle</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let level of levels">
+            <td>{{ level.productName || level.productId }}</td>
+            <td>{{ level.productVariantCode || level.productVariantId }}</td>
+            <td>{{ level.warehouseName || level.warehouseId }}</td>
+            <td>{{ level.availableQty }}</td>
+            <td>{{ level.reservedQty }}</td>
+            <td>{{ level.reorderLevel }}</td>
+            <td class="small text-muted">{{ level.lifecycleStatus }}</td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-dark" [routerLink]="['/admin/inventory-levels/details', level.id]">Details</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

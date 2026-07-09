@@ -1,0 +1,54 @@
+<div class="entity-form-page">
+  <section class="form-shell">
+    <header class="form-header">
+      <div class="header-copy">
+        <span class="header-icon"><i class="fas fa-balance-scale"></i></span>
+        <div>
+          <span class="header-kicker">Measurement Master</span>
+          <h1>{{ isEditMode ? 'Edit Unit' : 'Create Unit' }}</h1>
+          <p>Define reusable measurement units across commerce and inventory.</p>
+        </div>
+      </div>
+      <button type="button" class="back-button" (click)="cancel()"><i class="fas fa-arrow-left"></i> Back to Units</button>
+    </header>
+
+    <div class="form-content">
+      <div class="section-title">
+        <div><span>Unit Definition</span><h2>Measurement information</h2></div>
+        <small class="required-note">Keep short names concise and recognizable.</small>
+      </div>
+      <div class="form-grid">
+        <div class="field-group">
+          <label>Unit Code</label>
+          <div class="field-control"><i class="fas fa-barcode"></i><input [(ngModel)]="unit.unitCode" name="unitCode" /></div>
+        </div>
+        <div class="field-group">
+          <label>Unit Name</label>
+          <div class="field-control"><i class="fas fa-ruler"></i><input [(ngModel)]="unit.unitName" name="unitName" /></div>
+        </div>
+        <div class="field-group">
+          <label>Short Name</label>
+          <div class="field-control"><i class="fas fa-compress-alt"></i><input [(ngModel)]="unit.shortName" name="shortName" /></div>
+        </div>
+        <div class="field-group">
+          <label>Status</label>
+          <div class="field-control select-control">
+            <i class="fas fa-toggle-on"></i>
+            <select [(ngModel)]="unit.status" name="status">
+              <option value="ACTIVE">ACTIVE</option><option value="INACTIVE">INACTIVE</option><option value="SUSPENDED">SUSPENDED</option>
+            </select>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+        </div>
+        <div class="field-group full-width">
+          <label>Description</label>
+          <div class="field-control textarea-control"><i class="fas fa-align-left"></i><textarea rows="2" [(ngModel)]="unit.description" name="description"></textarea></div>
+        </div>
+      </div>
+      <footer class="form-footer">
+        <div class="security-note"><span><i class="fas fa-calculator"></i></span><div><strong>Consistent measurement</strong><small>This unit can be reused in products and transactions.</small></div></div>
+        <app-form-actions (save)="save()" (reset)="reset()" (cancel)="cancel()"></app-form-actions>
+      </footer>
+    </div>
+  </section>
+</div>

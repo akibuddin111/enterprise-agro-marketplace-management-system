@@ -1,0 +1,143 @@
+<div class="dashboard-page">
+  <div class="alert alert-warning" *ngIf="liveDataUnavailable">
+    Live API data is unavailable. Showing the dashboard shell with fallback state.
+  </div>
+
+  <app-page-header
+    title="Enterprise Dashboard"
+    subtitle="B2B marketplace command center across companies, vendors, catalog, orders, finance, and logistics."
+    actionLabel="Open Reports"
+    actionRoute="/admin/reports/dashboard">
+  </app-page-header>
+
+  <div class="stats-grid">
+    <div class="stat-card" *ngFor="let item of stats" [ngClass]="item.colorClass">
+      <div class="stat-top">
+        <div class="stat-icon">
+          <i [class]="item.icon"></i>
+        </div>
+        <span class="growth-chip">{{ item.growth }}</span>
+      </div>
+
+      <div class="stat-body">
+        <small>{{ item.title }}</small>
+        <h3>{{ item.value }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="card chart-card">
+    <div class="card-header-custom">
+      <div>
+        <h5>Quick Actions</h5>
+        <p>Jump directly into the next downstream workflow step</p>
+      </div>
+    </div>
+
+    <div class="chart-placeholder">
+      <div class="pipeline-grid">
+        <a class="pipeline-card action-card" *ngFor="let action of quickActions" [routerLink]="action.route">
+          <i [class]="action.icon"></i>
+          <strong>{{ action.label }}</strong>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <div class="card chart-card wide-card">
+      <div class="card-header-custom">
+        <div>
+          <h5>Operational Pipeline</h5>
+          <p>Current workload across core B2B workflow stages</p>
+        </div>
+      </div>
+
+      <div class="chart-placeholder">
+        <div class="pipeline-grid">
+          <div class="pipeline-card" *ngFor="let item of pipeline">
+            <small>{{ item.label }}</small>
+            <strong>{{ item.value }}</strong>
+            <span>{{ item.hint }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card chart-card">
+      <div class="card-header-custom">
+        <div>
+          <h5>Organization Mix</h5>
+          <p>Marketplace account base by company type</p>
+        </div>
+      </div>
+
+      <div class="mix-list">
+        <div class="mix-item" *ngFor="let item of companiesByType">
+          <span>{{ item.label }}</span>
+          <strong>{{ item.value }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <div class="card wide-card">
+      <div class="card-header-custom">
+        <div>
+          <h5>Recent Workflow Executions</h5>
+          <p>Latest order, invoice, and payment records from live admin flows</p>
+        </div>
+        <a routerLink="/orders/list" class="view-link">View all</a>
+      </div>
+
+      <div class="table-responsive">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Type</th>
+              <th>Party</th>
+              <th>Status</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of recentExecutions">
+              <td><a [routerLink]="item.route">{{ item.code }}</a></td>
+              <td>{{ item.type }}</td>
+              <td>{{ item.party }}</td>
+              <td><span class="status-badge info">{{ item.status }}</span></td>
+              <td>{{ item.amount ? (item.amount | number: '1.0-2') : 'N/A' }}</td>
+            </tr>
+            <tr *ngIf="recentExecutions.length === 0">
+              <td colspan="5" class="text-center text-muted py-4">No operational records available.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header-custom">
+        <div>
+          <h5>Operational Alerts</h5>
+          <p>Items needing admin attention across the platform</p>
+        </div>
+      </div>
+
+      <div class="activity-list">
+        <a class="activity-item text-decoration-none" *ngFor="let item of operationalAlerts" [routerLink]="item.route">
+          <div class="activity-icon orange">
+            <i class="bi bi-exclamation-circle-fill"></i>
+          </div>
+
+          <div class="activity-content">
+            <h6>{{ item.title }}</h6>
+            <p>{{ item.detail }}</p>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>

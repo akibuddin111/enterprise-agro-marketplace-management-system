@@ -1,0 +1,6 @@
+.workbench-card {
+  padding: 1.5rem;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #f7faf6, #eef4ef);
+  border: 1px solid #d9e4db;
+}

@@ -1,0 +1,109 @@
+<aside
+  class="sidebar sidebar-bg"
+  [class.collapsed]="collapsed"
+  [class.mobile-open]="mobileOpen">
+
+  <a class="brand-area" routerLink="/public" (click)="closeSidebarOnMobile()">
+    <div class="brand-icon">
+      <i class="bi bi-flower3"></i>
+    </div>
+
+    <div class="brand-text" *ngIf="!collapsed">
+      <h4>KrishiSheba</h4>
+      <p>Enterprise Agro-Marketplace</p>
+    </div>
+  </a>
+
+  <div class="menu-scroll-area">
+
+    <div class="menu-group" *ngFor="let section of menuSections">
+      <p class="section-title" *ngIf="!collapsed && section.sectionTitle">
+        {{ section.sectionTitle }}
+      </p>
+
+      <ng-container *ngFor="let item of section.items">
+
+        <a
+          *ngIf="!hasChildren(item)"
+          [routerLink]="item.route"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: item.exact || false }"
+          class="nav-item"
+          (click)="closeSidebarOnMobile()">
+          <i [class]="item.icon + ' nav-icon'"></i>
+          <span class="nav-label" *ngIf="!collapsed">{{ item.label }}</span>
+        </a>
+
+        <div class="nav-dropdown" *ngIf="hasChildren(item)">
+          <div class="nav-item dropdown-toggle-item" (click)="toggleMenu(item.id)">
+            <div class="nav-left">
+              <i [class]="item.icon + ' nav-icon'"></i>
+              <span class="nav-label" *ngIf="!collapsed">{{ item.label }}</span>
+            </div>
+
+            <i
+              *ngIf="!collapsed"
+              class="bi dropdown-arrow"
+              [ngClass]="isMenuOpen(item.id) ? 'bi-chevron-up' : 'bi-chevron-down'">
+            </i>
+          </div>
+
+          <div class="sub-menu" *ngIf="isMenuOpen(item.id) && !collapsed">
+
+            <ng-container *ngFor="let child of item.children">
+
+              <a
+                *ngIf="!hasChildren(child)"
+                [routerLink]="child.route"
+                routerLinkActive="active-submenu"
+                class="sub-menu-item"
+                (click)="closeSidebarOnMobile()">
+                {{ child.label }}
+              </a>
+
+              <div class="nav-dropdown" *ngIf="hasChildren(child)">
+                <div class="sub-menu-item dropdown-toggle-item" (click)="toggleMenu(child.id)">
+                  <span>{{ child.label }}</span>
+
+                  <i
+                    class="bi dropdown-arrow"
+                    [ngClass]="isMenuOpen(child.id) ? 'bi-chevron-up' : 'bi-chevron-down'">
+                  </i>
+                </div>
+
+                <div class="sub-menu level-3" *ngIf="isMenuOpen(child.id)">
+                  <a
+                    *ngFor="let grandChild of child.children"
+                    [routerLink]="grandChild.route"
+                    routerLinkActive="active-submenu"
+                    class="sub-menu-item"
+                    (click)="closeSidebarOnMobile()">
+                    {{ grandChild.label }}
+                  </a>
+                </div>
+              </div>
+
+            </ng-container>
+
+          </div>
+        </div>
+
+      </ng-container>
+    </div>
+
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="user-info" *ngIf="!collapsed">
+      <div class="user-name">{{ getUserDisplayName() }}</div>
+      <div class="user-role">{{ getUserRoleLabel() }}</div>
+    </div>
+    <a
+      routerLink="/"
+      class="nav-item logout-item"
+      (click)="closeSidebarOnMobile()">
+      <i class="bi bi-box-arrow-right nav-icon"></i>
+      <span class="nav-label" *ngIf="!collapsed">Sign Out</span>
+    </a>
+  </div>
+</aside>

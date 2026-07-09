@@ -1,0 +1,277 @@
+<app-page-header
+  title="Product Details"
+  subtitle="Review comprehensive product information, images, and available actions.">
+  <div class="page-actions">
+    <button class="btn btn-outline-secondary" (click)="navigateBack()">
+      <i class="bi bi-arrow-left me-2"></i>Back to List
+    </button>
+    <button *ngIf="canEditProduct()" class="btn btn-primary" (click)="editProduct()">
+      <i class="bi bi-pencil me-2"></i>Edit Product
+    </button>
+    <button *ngIf="canDeleteProduct()" class="btn btn-danger" (click)="deleteProduct()">
+      <i class="bi bi-trash me-2"></i>Delete Product
+    </button>
+  </div>
+</app-page-header>
+
+<div class="product-details-container" *ngIf="!loading && product">
+  <div class="row g-4">
+    <!-- Left Column - Product Images -->
+    <div class="col-lg-4">
+      <div class="product-images-section">
+        <!-- Main Image -->
+        <div class="main-image-container">
+          <div class="main-image-wrapper" *ngIf="mainImage; else noImage">
+            <img [src]="getImageUrl(mainImage)" [alt]="product.productName" class="main-image" />
+          </div>
+          <ng-template #noImage>
+            <div class="no-image-placeholder">
+              <i class="bi bi-image"></i>
+              <p>No image available</p>
+            </div>
+          </ng-template>
+        </div>
+
+        <!-- Thumbnail Gallery -->
+        <div class="thumbnail-gallery" *ngIf="productImages.length > 1">
+          <div
+            class="thumbnail-item"
+            *ngFor="let image of productImages"
+            [class.active]="image === mainImage"
+            (click)="setMainImage(image)">
+            <img [src]="getImageUrl(image)" [alt]="'Product thumbnail'" class="thumbnail-image" />
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="product-actions">
+          <button class="btn btn-primary btn-lg w-100 mb-2" (click)="buyNow()">
+            <i class="bi bi-lightning-charge me-2"></i>
+            Buy Now
+          </button>
+          <button class="btn btn-outline-primary btn-lg w-100" (click)="addToCart()">
+            <i class="bi bi-cart-plus me-2"></i>
+            Add to Cart
+          </button>
+        </div>
+
+        <div class="image-count-info mt-3" *ngIf="productImages.length > 0">
+          <small class="text-muted">
+            <i class="bi bi-images me-1"></i>
+            {{ productImages.length }} {{ productImages.length === 1 ? 'image' : 'images' }} available
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column - Product Information -->
+    <div class="col-lg-8">
+      <div class="product-info-section">
+        <!-- Product Header -->
+        <div class="product-header">
+          <h1 class="product-title">{{ product.productName }}</h1>
+          <p class="product-code text-muted">Code: {{ product.productCode }}</p>
+        </div>
+
+        <!-- Status Badges -->
+        <div class="status-badges mb-3">
+          <span class="badge" [ngClass]="getStatusBadgeClass(product.approvalStatus)">
+            {{ product.approvalStatus }}
+          </span>
+          <span class="badge" [ngClass]="getStatusBadgeClass(product.lifecycleStatus)">
+            {{ product.lifecycleStatus }}
+          </span>
+          <span class="badge bg-info-subtle text-info">
+            {{ product.workflowStatus }}
+          </span>
+        </div>
+
+        <!-- Product Description -->
+        <div class="product-description mb-4" *ngIf="product.shortDescription || product.description">
+          <p class="short-description" *ngIf="product.shortDescription">
+            {{ product.shortDescription }}
+          </p>
+          <p class="full-description" *ngIf="product.description">
+            {{ product.description }}
+          </p>
+        </div>
+
+        <!-- Product Details Card -->
+        <div class="card details-card">
+          <div class="card-body">
+            <h5 class="card-title mb-4">Product Information</h5>
+            <div class="product-details-grid">
+              <div class="detail-item">
+                <span class="detail-label">
+                  <i class="bi bi-building me-2"></i>Vendor
+                </span>
+                <span class="detail-value">{{ product.vendorName || product.vendorId || '-' }}</span>
+              </div>
+
+              <div class="detail-item">
+                <span class="detail-label">
+                  <i class="bi bi-layers me-2"></i>Category
+                </span>
+                <span class="detail-value">
+                  {{ product.categoryName || '-' }}
+                  <span *ngIf="product.subcategoryName" class="text-muted"> / {{ product.subcategoryName }}</span>
+                </span>
+              </div>
+
+              <div class="detail-item">
+                <span class="detail-label">
+                  <i class="bi bi-tag me-2"></i>Brand
+                </span>
+                <span class="detail-value">{{ product.brandName || '-' }}</span>
+              </div>
+
+              <div class="detail-item">
+                <span class="detail-label">
+                  <i class="bi bi-rulers me-2"></i>Unit
+                </span>
+                <span class="detail-value">{{ product.unitName || '-' }}</span>
+              </div>
+
+              <div class="detail-item">
+                <span class="detail-label">
+                  <i class="bi bi-gear me-2"></i>Workflow Status
+                </span>
+                <span class="detail-value">{{ product.workflowStatus }}</span>
+              </div>
+
+              <div class="detail-item">
+                <span class="detail-label">
+                  <i class="bi bi-check-circle me-2"></i>Approval Status
+                </span>
+                <span class="detail-value">{{ product.approvalStatus }}</span>
+              </div>
+
+              <div class="detail-item">
+                <span class="detail-label">
+                  <i class="bi bi-activity me-2"></i>Lifecycle Status
+                </span>
+                <span class="detail-value">{{ product.lifecycleStatus }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Additional Actions Card -->
+        <div class="card actions-card">
+          <div class="card-body">
+            <h5 class="card-title mb-3">Product Management</h5>
+
+            <!-- Admin Approval Actions -->
+            <div class="admin-actions mb-3" *ngIf="isAdmin">
+              <h6 class="text-muted mb-2">Admin Actions</h6>
+              <div class="btn-group btn-group-sm me-2" role="group">
+                <button *ngIf="canApproveProduct()" class="btn btn-success" (click)="approveProduct()">
+                  <i class="bi bi-check-circle me-1"></i>Approve
+                </button>
+                <button *ngIf="canApproveProduct()" class="btn btn-danger" (click)="rejectProduct()">
+                  <i class="bi bi-x-circle me-1"></i>Reject
+                </button>
+              </div>
+            </div>
+
+            <!-- Common Actions -->
+            <div class="action-buttons">
+              <a *ngIf="canManageVariants()" class="btn btn-outline-primary" [routerLink]="[getVariantListUrl()]">
+                <i class="bi bi-layers me-2"></i>
+                Manage Variants
+              </a>
+              <button *ngIf="canEditProduct()" class="btn btn-outline-warning" (click)="editProduct()">
+                <i class="bi bi-pencil me-2"></i>Edit Product
+              </button>
+            </div>
+
+            <p class="small text-muted mt-3 mb-0">
+              <i class="bi bi-info-circle me-1"></i>
+              Product variants, inventory, and additional configurations are managed separately.
+            </p>
+          </div>
+        </div>
+
+        <!-- Product Variants Card -->
+        <div class="card variants-card" *ngIf="productVariants.length > 0">
+          <div class="card-header bg-info text-white">
+            <h5 class="mb-0"><i class="bi bi-boxes me-2"></i>Product Variants ({{ productVariants.length }})</h5>
+          </div>
+          <div class="card-body">
+            <div class="variant-list">
+              <div
+                class="variant-item"
+                *ngFor="let variant of productVariants"
+                [class.active]="selectedVariant?.id === variant.id"
+                (click)="selectVariant(variant)">
+
+                <div class="row align-items-center">
+                  <div class="col-md-3">
+                    <span class="badge bg-primary">{{ variant.variantCode }}</span>
+                  </div>
+                  <div class="col-md-3">
+                    <small class="text-muted">SKU:</small>
+                    <strong>{{ variant.sku || 'N/A' }}</strong>
+                  </div>
+                  <div class="col-md-2">
+                    <small class="text-muted">Price:</small>
+                    <div class="text-success fw-bold">৳{{ variant.price | number }}</div>
+                  </div>
+                  <div class="col-md-2">
+                    <small class="text-muted">Stock:</small>
+                    <div class="fw-bold" [class.text-success]="variant.stockQuantity && variant.stockQuantity > 10"
+                         [class.text-warning]="variant.stockQuantity && variant.stockQuantity <= 10 && variant.stockQuantity > 0"
+                         [class.text-danger]="!variant.stockQuantity || variant.stockQuantity === 0">
+                      {{ variant.stockQuantity || 0 }} units
+                    </div>
+                  </div>
+                  <div class="col-md-2 text-end">
+                    <span class="badge" [ngClass]="variant.status === 'ACTIVE' ? 'bg-success' : 'bg-secondary'">
+                      {{ variant.status }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="alert alert-info mt-3 mb-0" *ngIf="selectedVariant">
+              <strong>Selected Variant:</strong> {{ selectedVariant.variantCode }} |
+              Price: ৳{{ selectedVariant.price | number }} |
+              Stock: {{ selectedVariant.stockQuantity || 0 }} units
+            </div>
+          </div>
+        </div>
+
+        <!-- No Variants Alert -->
+        <div class="alert alert-warning" *ngIf="productVariants.length === 0">
+          <h6><i class="bi bi-exclamation-triangle me-2"></i>No Variants Found</h6>
+          <p class="mb-2">This product doesn't have any variants yet. Create variants to offer different sizes, prices, or stock options.</p>
+          <a *ngIf="canManageVariants()" class="btn btn-warning btn-sm" [routerLink]="[getVariantCreateUrl()]">
+            <i class="bi bi-plus-circle me-1"></i>Create First Variant
+          </a>
+        </div>
+
+        <!-- Timestamps -->
+        <div class="timestamps-info mt-3">
+          <small class="text-muted">
+            <i class="bi bi-clock-history me-1"></i>
+            Created: {{ product.createdAt | date:'medium' }}
+          </small>
+          <br>
+          <small class="text-muted">
+            <i class="bi bi-arrow-clockwise me-1"></i>
+            Updated: {{ product.updatedAt | date:'medium' }}
+          </small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading State -->
+<div class="text-center py-5" *ngIf="loading">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Loading...</span>
+  </div>
+  <p class="mt-3 text-muted">Loading product details...</p>
+</div>

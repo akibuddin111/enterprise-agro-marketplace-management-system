@@ -1,0 +1,58 @@
+<app-page-header
+  [title]="isEditMode ? 'Edit Product Variant' : 'Create Product Variant'"
+  subtitle="Create variant-level pricing and stock identity independently from the product core.">
+</app-page-header>
+
+<div class="card form-card">
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Product ID</label>
+        <input class="form-control" type="number" [(ngModel)]="variant.productId" name="productId" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Variant Code</label>
+        <input class="form-control" [(ngModel)]="variant.variantCode" name="variantCode" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">SKU</label>
+        <input class="form-control" [(ngModel)]="variant.sku" name="sku" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Barcode</label>
+        <input class="form-control" [(ngModel)]="variant.barcode" name="barcode" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Price</label>
+        <input class="form-control" type="number" [(ngModel)]="variant.price" name="price" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Cost Price</label>
+        <input class="form-control" type="number" [(ngModel)]="variant.costPrice" name="costPrice" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Stock Quantity</label>
+        <input class="form-control" type="number" [(ngModel)]="variant.stockQuantity" name="stockQuantity" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Approval Status</label>
+        <select class="form-select" [(ngModel)]="variant.approvalStatus" name="approvalStatus">
+          <option value="PENDING">PENDING</option>
+          <option value="UNDER_REVIEW">UNDER_REVIEW</option>
+          <option value="APPROVED">APPROVED</option>
+          <option value="REJECTED">REJECTED</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Status</label>
+        <select class="form-select" [(ngModel)]="variant.status" name="status">
+          <option value="ACTIVE">ACTIVE</option>
+          <option value="INACTIVE">INACTIVE</option>
+          <option value="SUSPENDED">SUSPENDED</option>
+        </select>
+      </div>
+    </div>
+
+    <app-form-actions (save)="save()" (reset)="reset()" (cancel)="cancel()"></app-form-actions>
+  </div>
+</div>

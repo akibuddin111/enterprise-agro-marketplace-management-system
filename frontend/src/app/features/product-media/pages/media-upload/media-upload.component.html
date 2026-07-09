@@ -1,0 +1,56 @@
+<app-page-header
+  title="Product Media"
+  subtitle="Placeholder media management page for the separate product_media persistence entity.">
+</app-page-header>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card form-card">
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Media Type</label>
+            <select class="form-select" [(ngModel)]="draft.mediaType" name="mediaType">
+              <option value="IMAGE">IMAGE</option>
+              <option value="VIDEO">VIDEO</option>
+              <option value="DOCUMENT">DOCUMENT</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Sort Order</label>
+            <input class="form-control" type="number" [(ngModel)]="draft.sortOrder" name="sortOrder" />
+          </div>
+          <div class="col-12">
+            <label class="form-label">Media URL</label>
+            <input class="form-control" [(ngModel)]="draft.mediaUrl" name="mediaUrl" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Status</label>
+            <select class="form-select" [(ngModel)]="draft.status" name="status">
+              <option value="ACTIVE">ACTIVE</option>
+              <option value="INACTIVE">INACTIVE</option>
+              <option value="SUSPENDED">SUSPENDED</option>
+            </select>
+          </div>
+        </div>
+
+        <app-form-actions (save)="save()" (reset)="reset()" (cancel)="cancel()"></app-form-actions>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card admin-card">
+      <div class="card-body">
+        <h6 class="mb-3">Registered Media</h6>
+        <div *ngFor="let item of media" class="media-row">
+          <div>
+            <strong>{{ item.mediaType }}</strong>
+            <div class="small text-muted">{{ item.mediaUrl }}</div>
+          </div>
+          <span class="badge bg-success-subtle text-success">Sort {{ item.sortOrder }}</span>
+        </div>
+        <div *ngIf="media.length === 0" class="text-muted">No media records found for this product.</div>
+      </div>
+    </div>
+  </div>
+</div>

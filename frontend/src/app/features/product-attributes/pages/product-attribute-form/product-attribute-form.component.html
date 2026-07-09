@@ -1,0 +1,60 @@
+<div class="entity-form-page">
+  <section class="form-shell">
+    <header class="form-header">
+      <div class="header-copy">
+        <span class="header-icon"><i class="fas fa-sliders-h"></i></span>
+        <div>
+          <span class="header-kicker">Product Configuration</span>
+          <h1>{{ isEditMode ? 'Edit Product Attribute' : 'Create Product Attribute' }}</h1>
+          <p>Define structured product characteristics for catalog variants.</p>
+        </div>
+      </div>
+      <button type="button" class="back-button" (click)="cancel()"><i class="fas fa-arrow-left"></i> Back to Attributes</button>
+    </header>
+
+    <div class="form-content">
+      <div class="section-title">
+        <div><span>Attribute Definition</span><h2>Product attribute information</h2></div>
+        <small class="required-note">Choose the input type used during product setup.</small>
+      </div>
+      <div class="form-grid">
+        <div class="field-group">
+          <label>Attribute Code</label>
+          <div class="field-control"><i class="fas fa-barcode"></i><input [(ngModel)]="attribute.attributeCode" name="attributeCode" /></div>
+        </div>
+        <div class="field-group">
+          <label>Attribute Name</label>
+          <div class="field-control"><i class="fas fa-tag"></i><input [(ngModel)]="attribute.attributeName" name="attributeName" /></div>
+        </div>
+        <div class="field-group">
+          <label>Input Type</label>
+          <div class="field-control select-control">
+            <i class="fas fa-keyboard"></i>
+            <select [(ngModel)]="attribute.inputType" name="inputType">
+              <option value="TEXT">TEXT</option><option value="SELECT">SELECT</option><option value="NUMBER">NUMBER</option>
+            </select>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Status</label>
+          <div class="field-control select-control">
+            <i class="fas fa-toggle-on"></i>
+            <select [(ngModel)]="attribute.status" name="status">
+              <option value="ACTIVE">ACTIVE</option><option value="INACTIVE">INACTIVE</option><option value="SUSPENDED">SUSPENDED</option>
+            </select>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+        </div>
+        <div class="field-group full-width">
+          <label>Description</label>
+          <div class="field-control textarea-control"><i class="fas fa-align-left"></i><textarea rows="2" [(ngModel)]="attribute.description" name="description"></textarea></div>
+        </div>
+      </div>
+      <footer class="form-footer">
+        <div class="security-note"><span><i class="fas fa-cogs"></i></span><div><strong>Reusable configuration</strong><small>Attributes can be assigned across multiple products.</small></div></div>
+        <app-form-actions (save)="save()" (reset)="reset()" (cancel)="cancel()"></app-form-actions>
+      </footer>
+    </div>
+  </section>
+</div>

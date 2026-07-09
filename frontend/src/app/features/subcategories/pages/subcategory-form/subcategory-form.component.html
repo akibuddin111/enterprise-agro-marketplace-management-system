@@ -1,0 +1,71 @@
+<div class="entity-form-page">
+  <section class="form-shell">
+    <header class="form-header">
+      <div class="header-copy">
+        <span class="header-icon"><i class="fas fa-sitemap"></i></span>
+        <div>
+          <span class="header-kicker">Catalog Structure</span>
+          <h1>{{ isEditMode ? 'Edit Subcategory' : 'Create Subcategory' }}</h1>
+          <p>Connect a focused product group to an approved parent category.</p>
+        </div>
+      </div>
+      <button type="button" class="back-button" (click)="cancel()">
+        <i class="fas fa-arrow-left"></i> Back to Subcategories
+      </button>
+    </header>
+
+    <div class="form-content">
+      <div class="section-title">
+        <div>
+          <span>Hierarchy Record</span>
+          <h2>Subcategory information</h2>
+        </div>
+        <small class="required-note">Only active approved categories are listed.</small>
+      </div>
+
+      <div class="form-grid">
+        <div class="field-group">
+          <label>Subcategory Code</label>
+          <div class="field-control"><i class="fas fa-barcode"></i><input [(ngModel)]="subcategory.subcategoryCode" name="subcategoryCode" /></div>
+        </div>
+        <div class="field-group">
+          <label>Subcategory Name</label>
+          <div class="field-control"><i class="fas fa-tag"></i><input [(ngModel)]="subcategory.subcategoryName" name="subcategoryName" /></div>
+        </div>
+        <div class="field-group">
+          <label>Category</label>
+          <div class="field-control select-control">
+            <i class="fas fa-folder-open"></i>
+            <select [(ngModel)]="subcategory.categoryId" name="categoryId" [disabled]="categoriesLoading || !!categoriesError">
+              <option [ngValue]="undefined">{{ categoriesLoading ? 'Loading categories...' : 'Select category' }}</option>
+              <option *ngFor="let category of categories" [ngValue]="category.id">{{ category.name }} ({{ category.categoryCode }})</option>
+            </select>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <small class="field-message" *ngIf="categoriesLoading">Loading active approved categories...</small>
+          <small class="field-message" *ngIf="categoriesError">{{ categoriesError }}</small>
+        </div>
+        <div class="field-group">
+          <label>Status</label>
+          <div class="field-control select-control">
+            <i class="fas fa-toggle-on"></i>
+            <select [(ngModel)]="subcategory.status" name="status">
+              <option value="ACTIVE">ACTIVE</option>
+              <option value="INACTIVE">INACTIVE</option>
+              <option value="SUSPENDED">SUSPENDED</option>
+            </select>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+        </div>
+      </div>
+
+      <footer class="form-footer">
+        <div class="security-note">
+          <span><i class="fas fa-project-diagram"></i></span>
+          <div><strong>Controlled hierarchy</strong><small>The selected parent controls catalog placement.</small></div>
+        </div>
+        <app-form-actions (save)="save()" (reset)="reset()" (cancel)="cancel()"></app-form-actions>
+      </footer>
+    </div>
+  </section>
+</div>

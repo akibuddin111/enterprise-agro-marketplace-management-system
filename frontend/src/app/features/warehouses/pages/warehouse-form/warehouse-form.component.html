@@ -1,0 +1,61 @@
+<div class="entity-form-page">
+  <section class="form-shell">
+    <header class="form-header">
+      <div class="header-copy">
+        <span class="header-icon"><i class="fas fa-warehouse"></i></span>
+        <div>
+          <span class="header-kicker">Inventory Network</span>
+          <h1>{{ isEditMode ? 'Edit Warehouse' : 'Create Warehouse' }}</h1>
+          <p>Register an operational storage location for company inventory.</p>
+        </div>
+      </div>
+      <button type="button" class="back-button" (click)="cancel()"><i class="fas fa-arrow-left"></i> Back to Warehouses</button>
+    </header>
+
+    <div class="form-content">
+      <div class="section-title">
+        <div><span>Warehouse Profile</span><h2>Storage location information</h2></div>
+        <small class="required-note">Assign the warehouse to an existing company.</small>
+      </div>
+      <div class="form-grid">
+        <div class="field-group">
+          <label>Warehouse Code</label>
+          <div class="field-control"><i class="fas fa-barcode"></i><input [(ngModel)]="warehouse.warehouseCode" name="warehouseCode" /></div>
+        </div>
+        <div class="field-group">
+          <label>Warehouse Name</label>
+          <div class="field-control"><i class="fas fa-warehouse"></i><input [(ngModel)]="warehouse.warehouseName" name="warehouseName" /></div>
+        </div>
+        <div class="field-group">
+          <label>Company</label>
+          <div class="field-control select-control">
+            <i class="fas fa-building"></i>
+            <select [(ngModel)]="warehouse.companyId" name="companyId">
+              <option [ngValue]="undefined">Select Company</option>
+              <option *ngFor="let company of companies" [ngValue]="company.id">{{ company.companyName }}</option>
+            </select>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Status</label>
+          <div class="field-control select-control">
+            <i class="fas fa-toggle-on"></i>
+            <select [(ngModel)]="warehouse.status" name="status">
+              <option value="ACTIVE">ACTIVE</option><option value="INACTIVE">INACTIVE</option><option value="SUSPENDED">SUSPENDED</option>
+            </select>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+        </div>
+        <div class="field-group full-width">
+          <label>Location</label>
+          <div class="field-control"><i class="fas fa-map-marker-alt"></i><input [(ngModel)]="warehouse.location" name="location" /></div>
+        </div>
+      </div>
+      <footer class="form-footer">
+        <div class="security-note"><span><i class="fas fa-boxes"></i></span><div><strong>Inventory-ready location</strong><small>Warehouse records support stock and movement tracking.</small></div></div>
+        <app-form-actions (save)="save()" (reset)="reset()" (cancel)="cancel()"></app-form-actions>
+      </footer>
+    </div>
+  </section>
+</div>

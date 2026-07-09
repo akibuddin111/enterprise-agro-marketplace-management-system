@@ -1,0 +1,66 @@
+<div class="receipt-page" *ngIf="payment as currentPayment; else missingState">
+  <div class="receipt-toolbar">
+    <button type="button" class="btn btn-success" (click)="printReceipt()">Print Receipt</button>
+    <button type="button" class="btn btn-outline-secondary" disabled>Download PDF</button>
+  </div>
+
+  <section class="receipt-document">
+    <header class="receipt-header">
+      <div>
+        <div class="eyebrow">Payment Receipt</div>
+        <h1>KrishiSheba Marketplace</h1>
+        <p>Finance Operations Receipt</p>
+      </div>
+      <div class="receipt-meta">
+        <div><span>Receipt No</span><strong>{{ currentPayment.paymentCode }}</strong></div>
+        <div><span>Payment Date</span><strong>{{ currentPayment.paymentDate | date: 'mediumDate' }}</strong></div>
+        <div><span>Status</span><strong>{{ currentPayment.status }}</strong></div>
+        <div><span>Verification</span><strong>{{ currentPayment.verificationStatus }}</strong></div>
+      </div>
+    </header>
+
+    <section class="receipt-grid">
+      <div class="receipt-card">
+        <h3>Received From</h3>
+        <p class="headline">{{ company?.companyName || currentPayment.companyName }}</p>
+        <p>{{ company?.companyCode || 'Company code unavailable' }}</p>
+        <p>{{ company?.email || 'Email unavailable' }}</p>
+        <p>{{ company?.phone || 'Phone unavailable' }}</p>
+      </div>
+      <div class="receipt-card">
+        <h3>Reference</h3>
+        <p><strong>Invoice:</strong> {{ currentPayment.invoiceCode || currentPayment.invoiceId }}</p>
+        <p><strong>Method:</strong> {{ currentPayment.paymentMethodName }}</p>
+        <p><strong>Reference No:</strong> {{ currentPayment.referenceNumber || 'N/A' }}</p>
+        <p><strong>Verified By:</strong> {{ currentPayment.verifiedBy || 'Pending verification' }}</p>
+      </div>
+    </section>
+
+    <table class="receipt-table">
+      <tbody>
+        <tr>
+          <th>Amount Received</th>
+          <td>{{ currentPayment.amount | number: '1.0-2' }}</td>
+        </tr>
+        <tr>
+          <th>Linked Invoice Total</th>
+          <td>{{ invoice?.grandTotal | number: '1.0-2' }}</td>
+        </tr>
+        <tr>
+          <th>Invoice Paid Total</th>
+          <td>{{ invoice?.paidTotal | number: '1.0-2' }}</td>
+        </tr>
+        <tr>
+          <th>Invoice Due Total</th>
+          <td>{{ invoice?.dueTotal | number: '1.0-2' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<ng-template #missingState>
+  <div class="card admin-card">
+    <div class="card-body text-muted">Payment receipt could not be loaded.</div>
+  </div>
+</ng-template>

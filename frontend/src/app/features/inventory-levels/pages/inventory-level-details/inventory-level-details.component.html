@@ -1,0 +1,29 @@
+<app-page-header
+  title="Inventory Level Details"
+  subtitle="Inspect warehouse-specific stock availability, reservations, and reorder thresholds.">
+</app-page-header>
+
+<div class="card details-card" *ngIf="level as currentLevel">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Product</dt>
+      <dd class="col-sm-9">{{ currentLevel.productName || currentLevel.productId }}</dd>
+      <dt class="col-sm-3">Variant</dt>
+      <dd class="col-sm-9">{{ currentLevel.productVariantCode || currentLevel.productVariantId }}</dd>
+      <dt class="col-sm-3">Warehouse</dt>
+      <dd class="col-sm-9">{{ currentLevel.warehouseName || currentLevel.warehouseId }}</dd>
+      <dt class="col-sm-3">Available Quantity</dt>
+      <dd class="col-sm-9">{{ currentLevel.availableQty }}</dd>
+      <dt class="col-sm-3">Reserved Quantity</dt>
+      <dd class="col-sm-9">{{ currentLevel.reservedQty }}</dd>
+      <dt class="col-sm-3">Damaged Quantity</dt>
+      <dd class="col-sm-9">{{ currentLevel.damagedQty }}</dd>
+      <dt class="col-sm-3">Reorder Level</dt>
+      <dd class="col-sm-9">{{ currentLevel.reorderLevel }}</dd>
+      <dt class="col-sm-3">Lifecycle Status</dt>
+      <dd class="col-sm-9">{{ currentLevel.lifecycleStatus }}</dd>
+      <dt class="col-sm-3">Updated At</dt>
+      <dd class="col-sm-9">{{ currentLevel.updatedAt | date: 'medium' }}</dd>
+    </dl>
+  </div>
+</div>

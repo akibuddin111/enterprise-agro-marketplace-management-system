@@ -1,0 +1,90 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="icon-btn mobile-only" (click)="mobileMenuToggle.emit()">
+      <i class="bi bi-list"></i>
+    </button>
+
+    <button class="icon-btn desktop-only" (click)="menuToggle.emit()">
+      <i class="bi bi-list"></i>
+    </button>
+
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input type="text" placeholder="Search companies, vendors, products, quotations..." />
+    </div>
+  </div>
+
+  <div class="topbar-right">
+    <div class="status-chip">
+      <span class="status-dot"></span>
+      <span>Platform Ready</span>
+    </div>
+
+    <div class="dropdown-wrap">
+      <button class="icon-btn notification-btn" (click)="toggleNotifications()">
+        <i class="bi bi-bell"></i>
+        <span class="badge-dot"></span>
+      </button>
+
+      <div class="dropdown-panel notification-panel" *ngIf="notificationOpen">
+        <div class="panel-header">
+          <h6>Notifications</h6>
+          <span>Mark all read</span>
+        </div>
+
+        <div class="panel-body">
+          <div class="notify-item active">
+            <div class="notify-icon green">
+              <i class="bi bi-building-check"></i>
+            </div>
+            <div>
+              <p>New buyer company onboarding request is ready for review</p>
+              <small>5 minutes ago</small>
+            </div>
+          </div>
+
+          <div class="notify-item">
+            <div class="notify-icon yellow">
+              <i class="bi bi-clock-history"></i>
+            </div>
+            <div>
+              <p><strong>12 quotations</strong> are pending operational review</p>
+              <small>22 minutes ago</small>
+            </div>
+          </div>
+
+          <div class="notify-item">
+            <div class="notify-icon blue">
+              <i class="bi bi-box-seam"></i>
+            </div>
+            <div>
+              <p><strong>7 products</strong> are awaiting catalog approval</p>
+              <small>1 hour ago</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dropdown-wrap">
+      <button class="profile-btn" (click)="toggleProfile()">
+        <img 
+          src="assets/images/sysAdmin.jpeg"
+          alt="Profile"
+          class="profile-image">
+        <div class="profile-text">
+          <strong>{{ session.displayName }}</strong>
+          <small>{{ session.roleLabel }}</small>
+        </div>
+        <i class="bi bi-chevron-down"></i>
+      </button>
+
+      <div class="dropdown-panel profile-panel" *ngIf="profileOpen">
+        <a href="javascript:void(0)"><i class="bi bi-person"></i> Profile</a>
+        <a href="javascript:void(0)"><i class="bi bi-gear"></i> Settings</a>
+        <a href="javascript:void(0)"><i class="bi bi-question-circle"></i> Help Center</a>
+        <a href="javascript:void(0)" class="logout-link" (click)="signOut()"><i class="bi bi-box-arrow-right"></i> Sign out</a>
+      </div>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,51 @@
+<app-page-header
+  title="Product Variants"
+  subtitle="Manage SKU-level variants separately from the product core master."
+  actionLabel="Add Variant"
+  [actionRoute]="canManageVariants() ? getCreateUrl() : undefined">
+  <div class="page-actions">
+    <button class="btn btn-outline-secondary" (click)="navigateBack()">
+      <i class="bi bi-arrow-left me-2"></i>Back to Product
+    </button>
+  </div>
+</app-page-header>
+
+<div class="card admin-card">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Variant Code</th>
+            <th>SKU</th>
+            <th>Barcode</th>
+            <th>Price</th>
+            <th>Stock Qty</th>
+            <th>Approval</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let variant of variants">
+            <td>{{ variant.variantCode }}</td>
+            <td>{{ variant.sku }}</td>
+            <td>{{ variant.barcode }}</td>
+            <td>{{ variant.price | number: '1.0-2' }}</td>
+            <td>{{ variant.stockQuantity }}</td>
+            <td><span class="badge bg-warning-subtle text-warning">{{ variant.approvalStatus }}</span></td>
+            <td class="text-end">
+              <div class="btn-group btn-group-sm" role="group">
+                <a *ngIf="canEditVariant() && variant.id" class="btn btn-outline-primary" [routerLink]="[getEditUrl(variant.id)]">
+                  <i class="bi bi-pencil"></i> Edit
+                </a>
+                <a *ngIf="variant.id" class="btn btn-outline-dark" [routerLink]="[getAttributesUrl(variant.id)]">
+                  <i class="bi bi-layers"></i> Attributes
+                </a>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

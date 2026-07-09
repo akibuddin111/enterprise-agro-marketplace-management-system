@@ -1,0 +1,11 @@
+<div class="form-actions">
+  <button type="button" class="btn btn-success" [disabled]="saveDisabled" (click)="save.emit()">
+    {{ saveLabel }}
+  </button>
+  <button type="button" class="btn btn-outline-secondary" (click)="reset.emit()">
+    {{ resetLabel }}
+  </button>
+  <button type="button" class="btn btn-outline-dark" (click)="cancel.emit()">
+    {{ cancelLabel }}
+  </button>
+</div>

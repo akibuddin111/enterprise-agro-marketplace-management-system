@@ -1,0 +1,36 @@
+<app-page-header
+  [title]="isEditMode ? 'Edit Quotation Item' : 'Create Quotation Item'"
+  subtitle="Add variant-level quoted lines to the selected company quotation.">
+</app-page-header>
+
+<div class="card form-card">
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Quotation ID</label>
+        <input class="form-control" type="number" [(ngModel)]="item.quotationId" name="quotationId" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Variant</label>
+        <select class="form-select" [(ngModel)]="item.variantId" name="variantId">
+          <option [ngValue]="undefined">Select Variant</option>
+          <option *ngFor="let variant of variants" [ngValue]="variant.id">{{ variant.variantCode }}</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Requested Quantity</label>
+        <input class="form-control" type="number" [(ngModel)]="item.requestedQuantity" name="requestedQuantity" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Quoted Price</label>
+        <input class="form-control" type="number" [(ngModel)]="item.quotedPrice" name="quotedPrice" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Approved Quantity</label>
+        <input class="form-control" type="number" [(ngModel)]="item.approvedQuantity" name="approvedQuantity" />
+      </div>
+    </div>
+
+    <app-form-actions (save)="save()" (reset)="reset()" (cancel)="cancel()"></app-form-actions>
+  </div>
+</div>

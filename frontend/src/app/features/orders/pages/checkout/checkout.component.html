@@ -1,0 +1,311 @@
+<app-page-header
+  title="Checkout"
+  subtitle="Complete your order by providing shipping and payment information">
+</app-page-header>
+
+<!-- Loading State -->
+<div *ngIf="loading" class="text-center py-5">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Loading...</span>
+  </div>
+  <p class="mt-2">Loading cart information...</p>
+</div>
+
+<!-- Error State -->
+<div *ngIf="error && !loading" class="alert alert-danger" role="alert">
+  {{ error }}
+</div>
+
+<!-- Empty Cart State -->
+<div *ngIf="!loading && !cartSummary" class="alert alert-warning" role="alert">
+  <h4 class="alert-heading">Your cart is empty!</h4>
+  <p>Please add items to your cart before proceeding to checkout.</p>
+  <hr>
+  <a class="btn btn-primary" routerLink="/products">Browse Products</a>
+</div>
+
+<!-- Checkout Form -->
+<div class="row g-4" *ngIf="!loading && cartSummary">
+  <!-- Left Column - Checkout Form -->
+  <div class="col-lg-8">
+    <form [formGroup]="checkoutForm" (ngSubmit)="onSubmit()">
+      <!-- Personal Details Section -->
+      <div class="card details-card mb-4">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0"><i class="bi bi-person me-2"></i>Personal Details</h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-12">
+              <label for="name" class="form-label">Full Name *</label>
+              <input
+                type="text"
+                class="form-control"
+                id="name"
+                formControlName="name"
+                placeholder="Enter your full name"
+                [ngClass]="{'is-invalid': name?.invalid && name?.touched}">
+              <div class="invalid-feedback" *ngIf="name?.invalid && name?.touched">
+                <span *ngIf="name?.errors?.['required']">Name is required</span>
+                <span *ngIf="name?.errors?.['minlength']">Name must be at least 3 characters</span>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label for="phone" class="form-label">Phone Number *</label>
+              <input
+                type="text"
+                class="form-control"
+                id="phone"
+                formControlName="phone"
+                placeholder="01XXXXXXXXX"
+                [ngClass]="{'is-invalid': phone?.invalid && phone?.touched}">
+              <div class="invalid-feedback" *ngIf="phone?.invalid && phone?.touched">
+                <span *ngIf="phone?.errors?.['required']">Phone number is required</span>
+                <span *ngIf="phone?.errors?.['pattern']">Please enter a valid 11-digit phone number</span>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label for="email" class="form-label">Email Address *</label>
+              <input
+                type="email"
+                class="form-control"
+                id="email"
+                formControlName="email"
+                placeholder="your.email@example.com"
+                [ngClass]="{'is-invalid': email?.invalid && email?.touched}">
+              <div class="invalid-feedback" *ngIf="email?.invalid && email?.touched">
+                <span *ngIf="email?.errors?.['required']">Email is required</span>
+                <span *ngIf="email?.errors?.['email']">Please enter a valid email address</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shipping Details Section -->
+      <div class="card details-card mb-4">
+        <div class="card-header bg-info text-white">
+          <h5 class="mb-0"><i class="bi bi-geo-alt me-2"></i>Shipping Details</h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-12">
+              <label for="address" class="form-label">Shipping Address *</label>
+              <textarea
+                class="form-control"
+                id="address"
+                formControlName="address"
+                rows="3"
+                placeholder="House/Flat no., Building name, Street, Area"
+                [ngClass]="{'is-invalid': address?.invalid && address?.touched}"></textarea>
+              <div class="invalid-feedback" *ngIf="address?.invalid && address?.touched">
+                <span *ngIf="address?.errors?.['required']">Address is required</span>
+                <span *ngIf="address?.errors?.['minlength']">Address must be at least 10 characters</span>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label for="city" class="form-label">City *</label>
+              <select
+                class="form-select"
+                id="city"
+                formControlName="city"
+                [ngClass]="{'is-invalid': city?.invalid && city?.touched}">
+                <option value="">Select your city</option>
+                <option *ngFor="let city of cities" [value]="city.id">{{ city.name }}</option>
+              </select>
+              <div class="invalid-feedback" *ngIf="city?.invalid && city?.touched">
+                <span *ngIf="city?.errors?.['required']">Please select a city</span>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label for="zipCode" class="form-label">Zip/Postal Code *</label>
+              <input
+                type="text"
+                class="form-control"
+                id="zipCode"
+                formControlName="zipCode"
+                placeholder="1234"
+                [ngClass]="{'is-invalid': zipCode?.invalid && zipCode?.touched}">
+              <div class="invalid-feedback" *ngIf="zipCode?.invalid && zipCode?.touched">
+                <span *ngIf="zipCode?.errors?.['required']">Zip code is required</span>
+                <span *ngIf="zipCode?.errors?.['pattern']">Please enter a valid zip code (4-6 digits)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shipping Method Section -->
+      <div class="card details-card mb-4">
+        <div class="card-header bg-warning text-dark">
+          <h5 class="mb-0"><i class="bi bi-truck me-2"></i>Shipping Method</h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div *ngFor="let method of shippingMethods" class="col-md-12">
+              <div class="form-check border p-3 rounded">
+                <input
+                  class="form-check-input"
+                  type="radio"
+                  [id]="'shipping-' + method.id"
+                  formControlName="shippingMethod"
+                  [value]="method.id">
+                <label class="form-check-label w-100" [for]="'shipping-' + method.id">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                      <strong>{{ method.name }}</strong>
+                    </div>
+                    <div class="text-primary">
+                      ৳{{ method.cost }}
+                    </div>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Method Section -->
+      <div class="card details-card mb-4">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0"><i class="bi bi-credit-card me-2"></i>Payment Method</h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-12">
+              <label for="paymentMethod" class="form-label">Select Payment Method *</label>
+              <select
+                class="form-select"
+                id="paymentMethod"
+                formControlName="paymentMethod">
+                <option *ngFor="let method of paymentMethods" [value]="method.id">
+                  {{ method.name }}
+                </option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notes Section -->
+      <div class="card details-card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0"><i class="bi bi-sticky me-2"></i>Additional Notes (Optional)</h5>
+        </div>
+        <div class="card-body">
+          <textarea
+            class="form-control"
+            formControlName="notes"
+            rows="3"
+            placeholder="Any special instructions for delivery or order..."></textarea>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Right Column - Order Summary -->
+  <div class="col-lg-4">
+    <div class="card details-card sticky-top" style="top: 20px;">
+      <div class="card-header bg-dark text-white">
+        <h5 class="mb-0"><i class="bi bi-receipt me-2"></i>Order Summary</h5>
+      </div>
+      <div class="card-body">
+        <!-- Items Summary -->
+        <div class="mb-3">
+          <h6 class="text-muted">Items ({{ cartSummary.itemCount }})</h6>
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <tbody>
+                <tr *ngFor="let item of cartSummary.items">
+                  <td>
+                    <div class="fw-bold">{{ item.productName }}</div>
+                    <small class="text-muted">{{ item.variantCode }}</small>
+                  </td>
+                  <td class="text-end">x{{ item.quantity }}</td>
+                  <td class="text-end">৳{{ item.lineTotal | number }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <hr>
+
+        <!-- Price Breakdown -->
+        <div class="mb-3">
+          <div class="d-flex justify-content-between mb-2">
+            <span>Subtotal</span>
+            <span>৳{{ cartSummary.subtotal | number }}</span>
+          </div>
+          <div class="d-flex justify-content-between mb-2">
+            <span>Tax</span>
+            <span>৳{{ cartSummary.tax | number }}</span>
+          </div>
+          <div class="d-flex justify-content-between mb-2 text-success" *ngIf="cartSummary.discount > 0">
+            <span>Discount</span>
+            <span>-৳{{ cartSummary.discount | number }}</span>
+          </div>
+          <div class="d-flex justify-content-between mb-2">
+            <span>Shipping</span>
+            <span>৳{{ shippingCost | number }}</span>
+          </div>
+          <hr>
+          <div class="d-flex justify-content-between">
+            <span class="fw-bold fs-5">Total</span>
+            <span class="fw-bold fs-5 text-primary">৳{{ totalAmount | number }}</span>
+          </div>
+        </div>
+
+        <hr>
+
+        <!-- Selected Methods Summary -->
+        <div class="mb-3">
+          <div class="alert alert-info mb-2">
+            <small class="text-muted d-block">Shipping Method</small>
+            <strong>{{ getShippingMethodName(checkoutForm.value.shippingMethod) }}</strong>
+          </div>
+          <div class="alert alert-info mb-0">
+            <small class="text-muted d-block">Payment Method</small>
+            <strong>{{ getPaymentMethodName(checkoutForm.value.paymentMethod) }}</strong>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-grid gap-2">
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            (click)="goBackToCart()"
+            [disabled]="submitting">
+            <i class="bi bi-arrow-left me-2"></i>Back to Cart
+          </button>
+          <button
+            type="submit"
+            class="btn btn-primary btn-lg"
+            (click)="onSubmit()"
+            [disabled]="submitting || checkoutForm.invalid">
+            <span *ngIf="submitting">
+              <span class="spinner-border spinner-border-sm me-2"></span>
+              Processing...
+            </span>
+            <span *ngIf="!submitting">
+              <i class="bi bi-check-circle me-2"></i>Checkout Order
+            </span>
+          </button>
+        </div>
+
+        <div class="text-center mt-3">
+          <small class="text-muted">
+            <i class="bi bi-lock-fill me-1"></i>
+            Secure checkout powered by Krishisheba
+          </small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

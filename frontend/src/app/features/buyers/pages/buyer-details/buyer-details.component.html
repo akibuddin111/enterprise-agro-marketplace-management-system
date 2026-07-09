@@ -1,0 +1,231 @@
+<div class="buyer-profile">
+  <div class="loading-state" *ngIf="loading">
+    <span class="loading-spinner"></span>
+    <strong>Loading buyer profile</strong>
+    <p>Synchronizing organization and compliance information...</p>
+  </div>
+
+  <div class="error-banner" *ngIf="errorMessage && !loading">
+    <i class="bi bi-exclamation-octagon-fill"></i>
+    <span>{{ errorMessage }}</span>
+    <button type="button" (click)="loadBuyer()">Try again</button>
+  </div>
+
+  <ng-container *ngIf="buyer as currentBuyer">
+    <section class="profile-header">
+      <div class="profile-identity">
+        <span class="buyer-avatar">{{ getInitials(currentBuyer.buyerName) }}</span>
+        <div>
+          <div class="identity-meta">
+            <span class="buyer-code">{{ currentBuyer.buyerCode || 'BUYER ACCOUNT' }}</span>
+            <span class="status-pill" [ngClass]="currentBuyer.status.toLowerCase()">
+              <i class="bi bi-circle-fill"></i>{{ formatStatus(currentBuyer.status) }}
+            </span>
+          </div>
+          <h1>{{ currentBuyer.buyerName }}</h1>
+          <p><i class="bi" [ngClass]="getBuyerTypeIcon(currentBuyer.buyerType)"></i> {{ formatStatus(currentBuyer.buyerType) }}</p>
+        </div>
+      </div>
+
+      <div class="profile-actions">
+        <button type="button" class="action-button ghost" (click)="onBack()">
+          <i class="bi bi-arrow-left"></i> Back
+        </button>
+        <button type="button" class="action-button ghost" (click)="loadBuyer()" [disabled]="actionLoading">
+          <i class="bi bi-arrow-clockwise" [class.spinning]="actionLoading"></i> Refresh
+        </button>
+        <button type="button" class="action-button edit" (click)="onEdit()">
+          <i class="bi bi-pencil-square"></i> Edit Profile
+        </button>
+        <button
+          type="button"
+          class="action-button activate"
+          *ngIf="currentBuyer.status !== 'ACTIVE'"
+          [disabled]="actionLoading"
+          (click)="activateBuyer()">
+          <i class="bi bi-check-circle-fill"></i> Activate
+        </button>
+        <button
+          type="button"
+          class="action-button suspend"
+          *ngIf="currentBuyer.status !== 'SUSPENDED'"
+          [disabled]="actionLoading"
+          (click)="suspendBuyer()">
+          <i class="bi bi-pause-circle-fill"></i> Suspend
+        </button>
+      </div>
+    </section>
+
+    <div class="action-error" *ngIf="actionErrorMessage">
+      <i class="bi bi-exclamation-triangle-fill"></i>{{ actionErrorMessage }}
+    </div>
+
+    <section class="metric-grid">
+      <article class="metric-card type">
+        <span><i class="bi" [ngClass]="getBuyerTypeIcon(currentBuyer.buyerType)"></i></span>
+        <div><small>Buyer classification</small><strong>{{ formatStatus(currentBuyer.buyerType) }}</strong></div>
+      </article>
+      <article class="metric-card location">
+        <span><i class="bi bi-geo-alt-fill"></i></span>
+        <div><small>Operating region</small><strong>{{ currentBuyer.district || currentBuyer.division || 'Not specified' }}</strong></div>
+      </article>
+      <article class="metric-card compliance">
+        <span><i class="bi bi-file-earmark-check-fill"></i></span>
+        <div><small>Compliance readiness</small><strong>{{ complianceScore }}%</strong></div>
+      </article>
+      <article class="metric-card profile">
+        <span><i class="bi bi-person-check-fill"></i></span>
+        <div><small>Profile completeness</small><strong>{{ profileHealth }}%</strong></div>
+      </article>
+    </section>
+
+    <section class="profile-grid">
+      <article class="profile-card organization-card">
+        <div class="card-heading">
+          <span class="heading-icon green"><i class="bi bi-buildings-fill"></i></span>
+          <div><span>Procurement organization</span><h2>Buyer overview</h2></div>
+        </div>
+        <div class="detail-grid">
+          <div class="detail-item">
+            <span>Buyer code</span>
+            <strong>{{ currentBuyer.buyerCode || 'Not assigned' }}</strong>
+          </div>
+          <div class="detail-item">
+            <span>Buyer type</span>
+            <strong>{{ formatStatus(currentBuyer.buyerType) }}</strong>
+          </div>
+          <div class="detail-item">
+            <span>Account status</span>
+            <strong>{{ formatStatus(currentBuyer.status) }}</strong>
+          </div>
+          <div class="detail-item">
+            <span>Created</span>
+            <strong>{{ currentBuyer.createdAt ? (currentBuyer.createdAt | date:'mediumDate') : 'Not available' }}</strong>
+          </div>
+          <div class="detail-item wide">
+            <span>Last updated</span>
+            <strong>{{ currentBuyer.updatedAt ? (currentBuyer.updatedAt | date:'medium') : 'Not available' }}</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="profile-card contact-card">
+        <div class="card-heading">
+          <span class="heading-icon blue"><i class="bi bi-person-vcard-fill"></i></span>
+          <div><span>Account ownership</span><h2>Primary contact</h2></div>
+        </div>
+        <div class="contact-person">
+          <span class="contact-avatar"><i class="bi bi-person-fill"></i></span>
+          <div>
+            <strong>{{ currentBuyer.contactPerson }}</strong>
+            <small>Authorized buyer representative</small>
+          </div>
+        </div>
+        <a class="contact-line" *ngIf="currentBuyer.email" [href]="'mailto:' + currentBuyer.email">
+          <span><i class="bi bi-envelope"></i></span>
+          <div><small>Email address</small><strong>{{ currentBuyer.email }}</strong></div>
+          <i class="bi bi-arrow-up-right"></i>
+        </a>
+        <a class="contact-line" [href]="'tel:' + currentBuyer.phone">
+          <span><i class="bi bi-telephone"></i></span>
+          <div><small>Phone number</small><strong>{{ currentBuyer.phone }}</strong></div>
+          <i class="bi bi-arrow-up-right"></i>
+        </a>
+      </article>
+
+      <article class="profile-card health-card">
+        <div class="card-heading">
+          <span class="heading-icon amber"><i class="bi bi-activity"></i></span>
+          <div><span>Account readiness</span><h2>Profile health</h2></div>
+        </div>
+        <div class="health-score">
+          <div class="score-ring" [style.--score]="profileHealth">
+            <span><strong>{{ profileHealth }}%</strong><small>complete</small></span>
+          </div>
+          <div class="health-checks">
+            <div [class.complete]="!!currentBuyer.email"><i class="bi bi-check-circle-fill"></i> Email provided</div>
+            <div [class.complete]="!!currentBuyer.phone"><i class="bi bi-check-circle-fill"></i> Phone provided</div>
+            <div [class.complete]="!!currentBuyer.address"><i class="bi bi-check-circle-fill"></i> Address provided</div>
+            <div [class.complete]="complianceScore === 100"><i class="bi bi-check-circle-fill"></i> Compliance complete</div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="information-grid">
+      <article class="information-card location-panel">
+        <div class="section-heading">
+          <div><span class="section-kicker">Regional footprint</span><h2>Location information</h2></div>
+          <span class="section-icon"><i class="bi bi-geo-alt-fill"></i></span>
+        </div>
+        <div class="location-map">
+          <div class="map-pattern"></div>
+          <span class="map-pin"><i class="bi bi-geo-alt-fill"></i></span>
+          <div class="location-copy">
+            <strong>{{ currentBuyer.district || 'District unavailable' }}</strong>
+            <span>{{ currentBuyer.division || 'Division unavailable' }}</span>
+          </div>
+        </div>
+        <div class="address-row">
+          <span><i class="bi bi-signpost-2"></i></span>
+          <div><small>Registered address</small><strong>{{ currentBuyer.address || 'No address has been provided.' }}</strong></div>
+        </div>
+      </article>
+
+      <article class="information-card compliance-panel">
+        <div class="section-heading">
+          <div><span class="section-kicker">Business verification</span><h2>Compliance records</h2></div>
+          <span class="compliance-score">{{ complianceScore }}%</span>
+        </div>
+        <div class="compliance-list">
+          <div [class.available]="!!currentBuyer.tradeLicenseNo">
+            <span><i class="bi bi-file-earmark-check-fill"></i></span>
+            <div><small>Trade license number</small><strong>{{ currentBuyer.tradeLicenseNo || 'Not submitted' }}</strong></div>
+            <i class="bi" [ngClass]="currentBuyer.tradeLicenseNo ? 'bi-check-circle-fill' : 'bi-exclamation-circle'"></i>
+          </div>
+          <div [class.available]="!!currentBuyer.tinNo">
+            <span><i class="bi bi-receipt-cutoff"></i></span>
+            <div><small>Tax identification number</small><strong>{{ currentBuyer.tinNo || 'Not submitted' }}</strong></div>
+            <i class="bi" [ngClass]="currentBuyer.tinNo ? 'bi-check-circle-fill' : 'bi-exclamation-circle'"></i>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="account-control-panel">
+      <div>
+        <span class="control-icon"><i class="bi bi-shield-lock-fill"></i></span>
+        <div>
+          <h2>Account lifecycle controls</h2>
+          <p>Manage this buyer's access to procurement and marketplace operations.</p>
+        </div>
+      </div>
+      <div class="control-actions">
+        <button
+          type="button"
+          class="inactive-button"
+          *ngIf="currentBuyer.status !== 'INACTIVE'"
+          [disabled]="actionLoading"
+          (click)="inactiveBuyer()">
+          <i class="bi bi-dash-circle"></i> Mark inactive
+        </button>
+        <button
+          type="button"
+          class="suspend-button"
+          *ngIf="currentBuyer.status !== 'SUSPENDED'"
+          [disabled]="actionLoading"
+          (click)="suspendBuyer()">
+          <i class="bi bi-ban"></i> Suspend buyer
+        </button>
+        <button
+          type="button"
+          class="activate-button"
+          *ngIf="currentBuyer.status !== 'ACTIVE'"
+          [disabled]="actionLoading"
+          (click)="activateBuyer()">
+          <i class="bi bi-check-circle"></i> Activate buyer
+        </button>
+      </div>
+    </section>
+  </ng-container>
+</div>

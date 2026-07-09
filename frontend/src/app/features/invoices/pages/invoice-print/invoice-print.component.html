@@ -1,0 +1,128 @@
+<div class="invoice-print-page" *ngIf="invoice as currentInvoice; else missingState">
+  <div class="print-toolbar">
+    <button type="button" class="btn btn-success" (click)="printInvoice()">Print</button>
+    <button type="button" class="btn btn-outline-secondary" disabled>Download PDF</button>
+  </div>
+
+  <section class="invoice-document">
+    <header class="document-header">
+      <div>
+        <div class="document-eyebrow">Enterprise B2B Invoice</div>
+        <h1>{{ issuer.companyName }}</h1>
+        <p>{{ issuer.addressLine }}</p>
+        <p>{{ issuer.email }} · {{ issuer.phone }}</p>
+        <p>Trade License: {{ issuer.tradeLicenseNumber }} · TIN: {{ issuer.taxNumber }}</p>
+      </div>
+
+      <div class="document-meta">
+        <h2>Invoice</h2>
+        <dl>
+          <div>
+            <dt>Invoice No</dt>
+            <dd>{{ currentInvoice.invoiceCode }}</dd>
+          </div>
+          <div>
+            <dt>Invoice Date</dt>
+            <dd>{{ currentInvoice.invoiceDate | date: 'mediumDate' }}</dd>
+          </div>
+          <div>
+            <dt>Due Date</dt>
+            <dd>{{ currentInvoice.dueDate | date: 'mediumDate' }}</dd>
+          </div>
+          <div>
+            <dt>Order Ref</dt>
+            <dd>{{ currentInvoice.orderCode || currentInvoice.orderId }}</dd>
+          </div>
+          <div>
+            <dt>Lifecycle</dt>
+            <dd>{{ currentInvoice.lifecycleStatus }}</dd>
+          </div>
+          <div>
+            <dt>Financial</dt>
+            <dd>{{ currentInvoice.financialStatus }}</dd>
+          </div>
+        </dl>
+      </div>
+    </header>
+
+    <section class="billing-grid">
+      <div class="billing-card">
+        <h3>Bill To</h3>
+        <p class="billing-name">{{ billedToCompany?.companyName || currentInvoice.companyName || 'Buyer Company' }}</p>
+        <p>{{ billedToCompany?.companyCode || 'Company code not available' }}</p>
+        <p>{{ billedToCompany?.email || 'Email not available' }}</p>
+        <p>{{ billedToCompany?.phone || 'Phone not available' }}</p>
+        <p>{{ billedToCompany?.city }}{{ billedToCompany?.country ? ', ' + billedToCompany?.country : '' }}</p>
+      </div>
+
+      <div class="billing-card">
+        <h3>Invoice Summary</h3>
+        <p>Invoice items are billed separately from orders and tracked against payment collection.</p>
+        <p>Use this view for enterprise print/export workflows prior to finance settlement.</p>
+      </div>
+    </section>
+
+    <section class="line-items-card">
+      <table class="invoice-items-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Variant</th>
+            <th class="text-end">Quantity</th>
+            <th class="text-end">Unit Price</th>
+            <th class="text-end">Line Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of invoiceItems; let i = index">
+            <td>{{ i + 1 }}</td>
+            <td>{{ item.variantCode || item.variantId }}</td>
+            <td class="text-end">{{ item.quantity }}</td>
+            <td class="text-end">{{ item.unitPrice | number: '1.0-2' }}</td>
+            <td class="text-end">{{ item.totalPrice | number: '1.0-2' }}</td>
+          </tr>
+          <tr *ngIf="invoiceItems.length === 0">
+            <td colspan="5" class="empty-row">No invoice items available for this invoice.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="totals-section">
+      <table class="totals-table">
+        <tbody>
+          <tr>
+            <th>Subtotal</th>
+            <td>{{ currentInvoice.subtotal | number: '1.0-2' }}</td>
+          </tr>
+          <tr>
+            <th>Tax Total</th>
+            <td>{{ currentInvoice.taxTotal | number: '1.0-2' }}</td>
+          </tr>
+          <tr>
+            <th>Discount Total</th>
+            <td>{{ currentInvoice.discountTotal | number: '1.0-2' }}</td>
+          </tr>
+          <tr class="grand-total-row">
+            <th>Grand Total</th>
+            <td>{{ currentInvoice.grandTotal | number: '1.0-2' }}</td>
+          </tr>
+          <tr>
+            <th>Paid Total</th>
+            <td>{{ currentInvoice.paidTotal | number: '1.0-2' }}</td>
+          </tr>
+          <tr class="due-total-row">
+            <th>Due Total</th>
+            <td>{{ currentInvoice.dueTotal | number: '1.0-2' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </section>
+</div>
+
+<ng-template #missingState>
+  <div class="card admin-card">
+    <div class="card-body text-muted">Invoice could not be loaded for printing.</div>
+  </div>
+</ng-template>

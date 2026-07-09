@@ -1,0 +1,32 @@
+<app-page-header
+  title="Vendor Document Review"
+  subtitle="Review uploaded KYC and compliance documents before moving vendors to approved status.">
+</app-page-header>
+
+<div class="card admin-card">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Document Type</th>
+            <th>Verification Status</th>
+            <th>Note</th>
+            <th>Reviewed By</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let document of documents">
+            <td>{{ document.documentType }}</td>
+            <td><span class="badge bg-info-subtle text-info">{{ document.verificationStatus }}</span></td>
+            <td>{{ document.verificationNote || 'Awaiting reviewer note.' }}</td>
+            <td>{{ document.verifiedBy || 'Pending assignment' }}</td>
+          </tr>
+          <tr *ngIf="documents.length === 0">
+            <td colspan="4" class="text-center text-muted py-4">No vendor documents are waiting for review.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

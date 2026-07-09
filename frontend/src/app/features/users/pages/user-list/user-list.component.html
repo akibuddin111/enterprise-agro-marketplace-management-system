@@ -1,0 +1,209 @@
+<div class="user-directory">
+  <section class="summary-grid">
+    <article class="summary-card summary-blue">
+      <span class="summary-icon"><i class="bi bi-people-fill"></i></span>
+      <div><small>Total users</small><strong>{{ users.length }}</strong><p>Across all organizations</p></div>
+    </article>
+    <article class="summary-card summary-green">
+      <span class="summary-icon"><i class="bi bi-person-check-fill"></i></span>
+      <div><small>Active users</small><strong>{{ activeUserCount }}</strong><p>{{ activeUserPercentage }}% of directory</p></div>
+    </article>
+    <article class="summary-card summary-amber">
+      <span class="summary-icon"><i class="bi bi-shield-lock-fill"></i></span>
+      <div><small>Role assignments</small><strong>{{ userRoles.length }}</strong><p>{{ usersWithoutRolesCount }} users need roles</p></div>
+    </article>
+    <article class="summary-card summary-cyan">
+      <span class="summary-icon"><i class="bi bi-buildings-fill"></i></span>
+      <div><small>External users</small><strong>{{ externalUserCount }}</strong><p>Vendor and buyer teams</p></div>
+    </article>
+  </section>
+
+  <div class="message-banner error" *ngIf="errorMessage">
+    <i class="bi bi-exclamation-octagon-fill"></i>
+    <span>{{ errorMessage }}</span>
+    <button type="button" (click)="refreshData()">Try again</button>
+  </div>
+  <div class="message-banner warning" *ngIf="actionErrorMessage">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <span>{{ actionErrorMessage }}</span>
+  </div>
+
+  <section class="directory-panel">
+    <div class="directory-toolbar">
+      <div class="toolbar-heading">
+        <span class="toolbar-icon"><i class="bi bi-person-lines-fill"></i></span>
+        <div>
+          <h2>User Directory</h2>
+          <p>{{ filteredUsers.length }} of {{ users.length }} users displayed</p>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label class="search-field">
+          <i class="bi bi-search"></i>
+          <input
+            type="search"
+            [(ngModel)]="searchTerm"
+            placeholder="Search name, email, code or phone"
+            aria-label="Search users" />
+        </label>
+
+        <label class="filter-select">
+          <i class="bi bi-diagram-3"></i>
+          <select [(ngModel)]="selectedUserType" aria-label="Filter by user type">
+            <option value="ALL">All user types</option>
+            <option value="PLATFORM">Platform</option>
+            <option value="VENDOR">Vendor</option>
+            <option value="BUYER_COMPANY">Buyer company</option>
+          </select>
+        </label>
+
+        <label class="filter-select">
+          <i class="bi bi-activity"></i>
+          <select [(ngModel)]="selectedStatus" aria-label="Filter by status">
+            <option value="ALL">All statuses</option>
+            <option value="ACTIVE">Active</option>
+            <option value="INACTIVE">Inactive</option>
+            <option value="SUSPENDED">Suspended</option>
+            <option value="DELETED">Deleted</option>
+          </select>
+        </label>
+
+        <button
+          type="button"
+          class="clear-button"
+          *ngIf="hasActiveFilters"
+          (click)="clearFilters()">
+          <i class="bi bi-x-circle"></i> Clear
+        </button>
+
+        <button type="button" class="toolbar-refresh" (click)="refreshData()" [disabled]="loading">
+          <i class="bi bi-arrow-clockwise" [class.spinning]="loading"></i>
+          Refresh
+        </button>
+
+        <a class="toolbar-add-user" routerLink="/admin/users/create">
+          <i class="bi bi-person-plus-fill"></i>
+          Add User
+        </a>
+      </div>
+    </div>
+
+    <div class="loading-state" *ngIf="loading">
+      <span class="loading-spinner"></span>
+      <strong>Loading user directory</strong>
+      <p>Synchronizing accounts and role assignments...</p>
+    </div>
+
+    <div class="table-responsive" *ngIf="!loading && filteredUsers.length">
+      <table class="user-table">
+        <thead>
+          <tr>
+            <th>User identity</th>
+            <th>Account type</th>
+            <th>Contact</th>
+            <th>Access roles</th>
+            <th>Status</th>
+            <th class="actions-column">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of filteredUsers; trackBy: trackByUserId">
+            <td>
+              <div class="user-identity">
+                <span class="user-avatar" [ngClass]="'avatar-' + getUserTypeClass(user.userType)">
+                  {{ getInitials(user.fullName) }}
+                </span>
+                <div>
+                  <strong>{{ user.fullName }}</strong>
+                  <span>{{ user.userCode }}</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="type-badge" [ngClass]="'type-' + getUserTypeClass(user.userType)">
+                <i class="bi" [ngClass]="getUserTypeIcon(user.userType)"></i>
+                {{ getUserTypeLabel(user.userType) }}
+              </span>
+            </td>
+            <td>
+              <div class="contact-cell">
+                <span><i class="bi bi-envelope"></i> {{ user.email }}</span>
+                <span><i class="bi bi-telephone"></i> {{ user.phone || 'Not provided' }}</span>
+              </div>
+            </td>
+            <td>
+              <div class="role-stack">
+                <div class="role-list" *ngIf="getAssignments(user.id).length; else noUserRoles">
+                  <span class="role-chip" *ngFor="let assignment of getAssignments(user.id)">
+                    <i class="bi bi-shield-check"></i>
+                    {{ assignment.roleCode }}
+                    <button
+                      type="button"
+                      title="Remove role"
+                      [disabled]="removingRoleId === assignment.id"
+                      (click)="removeUserRole(assignment.id)">
+                      <i class="bi" [ngClass]="removingRoleId === assignment.id ? 'bi-hourglass-split' : 'bi-x'"></i>
+                    </button>
+                  </span>
+                </div>
+                <ng-template #noUserRoles>
+                  <span class="no-role"><i class="bi bi-shield-exclamation"></i> No role assigned</span>
+                </ng-template>
+
+                <div class="role-assigner" *ngIf="getAvailableRoles(user.id).length">
+                  <select
+                    [ngModel]="selectedRoleIds[user.id || 0]"
+                    (ngModelChange)="selectedRoleIds[user.id || 0] = $event"
+                    aria-label="Select role to assign">
+                    <option [ngValue]="null">Add a role...</option>
+                    <option *ngFor="let role of getAvailableRoles(user.id)" [ngValue]="role.id">
+                      {{ role.code }}
+                    </option>
+                  </select>
+                  <button
+                    type="button"
+                    [disabled]="!selectedRoleIds[user.id || 0] || assigningUserId === (user.id || 0)"
+                    (click)="assignRole(user.id || 0)">
+                    <i class="bi" [ngClass]="assigningUserId === (user.id || 0) ? 'bi-hourglass-split' : 'bi-plus-lg'"></i>
+                  </button>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="position-relative">
+                <button
+                  type="button"
+                  class="status-badge status-trigger"
+                  [ngClass]="'status-' + user.status.toLowerCase()"
+                  (click)="toggleStatusDropdown(user.id)">
+                  <span></span>{{ getStatusLabel(user.status) }} <i class="bi bi-chevron-down"></i>
+                </button>
+                <div *ngIf="openStatusDropdownId === user.id" class="status-menu">
+                  <button *ngIf="user.status !== 'ACTIVE'" type="button" (click)="changeUserStatus(user, 'ACTIVE')">Active</button>
+                  <button *ngIf="user.status !== 'INACTIVE'" type="button" (click)="changeUserStatus(user, 'INACTIVE')">Inactive</button>
+                  <button *ngIf="user.status !== 'SUSPENDED'" type="button" (click)="changeUserStatus(user, 'SUSPENDED')">Suspended</button>
+                  <button *ngIf="user.status !== 'DELETED'" type="button" (click)="changeUserStatus(user, 'DELETED')">Deleted</button>
+                </div>
+              </div>
+            </td>
+            <td class="actions-column">
+              <div class="actions">
+                <a class="action" [routerLink]="['/admin/users/edit', user.id]"><i class="bi bi-pencil"></i></a>
+                <button type="button" class="action danger" (click)="deleteUser(user)"><i class="bi bi-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="empty-state" *ngIf="!loading && !filteredUsers.length">
+      <span><i class="bi bi-people"></i></span>
+      <h3>{{ users.length ? 'No users match your filters' : 'No users found' }}</h3>
+      <p>{{ users.length ? 'Adjust or clear the current search filters.' : 'Create the first user account for your marketplace.' }}</p>
+      <button type="button" *ngIf="users.length" (click)="clearFilters()">Clear filters</button>
+      <a *ngIf="!users.length" routerLink="/admin/users/create">Add first user</a>
+    </div>
+  </section>
+</div>

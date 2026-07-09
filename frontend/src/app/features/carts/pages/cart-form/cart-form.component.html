@@ -1,0 +1,39 @@
+<app-page-header
+  [title]="isEditMode ? 'Edit Cart' : 'Create Cart'"
+  subtitle="Create or update company-owned procurement carts before line-item selection.">
+</app-page-header>
+
+<div class="card form-card">
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Cart Code</label>
+        <input class="form-control" [(ngModel)]="cart.cartCode" name="cartCode" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Company</label>
+        <select class="form-select" [(ngModel)]="cart.companyId" name="companyId">
+          <option [ngValue]="undefined">Select Company</option>
+          <option *ngFor="let company of companies" [ngValue]="company.id">{{ company.companyName }}</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">User</label>
+        <select class="form-select" [(ngModel)]="cart.userId" name="userId">
+          <option [ngValue]="undefined">Optional User</option>
+          <option *ngFor="let user of users" [ngValue]="user.id">{{ user.fullName }}</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Status</label>
+        <select class="form-select" [(ngModel)]="cart.status" name="status">
+          <option value="ACTIVE">ACTIVE</option>
+          <option value="INACTIVE">INACTIVE</option>
+          <option value="SUSPENDED">SUSPENDED</option>
+        </select>
+      </div>
+    </div>
+
+    <app-form-actions (save)="save()" (reset)="reset()" (cancel)="cancel()"></app-form-actions>
+  </div>
+</div>

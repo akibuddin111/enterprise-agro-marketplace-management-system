@@ -1,0 +1,39 @@
+<app-page-header
+  [title]="isEditMode ? 'Edit Cart Item' : 'Create Cart Item'"
+  subtitle="Add product variant lines to the selected procurement cart.">
+</app-page-header>
+
+<div class="card form-card">
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Cart ID</label>
+        <input class="form-control" type="number" [(ngModel)]="item.cartId" name="cartId" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Product</label>
+        <select class="form-select" [(ngModel)]="item.productId" name="productId">
+          <option [ngValue]="undefined">Select Product</option>
+          <option *ngFor="let product of products" [ngValue]="product.id">{{ product.productName }}</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Variant</label>
+        <select class="form-select" [(ngModel)]="item.variantId" name="variantId">
+          <option [ngValue]="undefined">Select Variant</option>
+          <option *ngFor="let variant of variants" [ngValue]="variant.id">{{ variant.variantCode }}</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Quantity</label>
+        <input class="form-control" type="number" [(ngModel)]="item.quantity" name="quantity" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Unit Price</label>
+        <input class="form-control" type="number" [(ngModel)]="item.unitPrice" name="unitPrice" />
+      </div>
+    </div>
+
+    <app-form-actions (save)="save()" (reset)="reset()" (cancel)="cancel()"></app-form-actions>
+  </div>
+</div>

@@ -1,0 +1,43 @@
+<app-page-header
+  title="Supplier Approval Queue"
+  subtitle="Prioritize vendor onboarding reviews before operational activation.">
+</app-page-header>
+
+<div class="card admin-card">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Vendor Code</th>
+            <th>Vendor</th>
+            <th>Company</th>
+            <th>Approval Status</th>
+            <th>Updated</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let vendor of queue">
+            <td>{{ vendor.vendorCode }}</td>
+            <td>{{ vendor.vendorName }}</td>
+            <td>{{ vendor.companyName }}</td>
+            <td><span class="badge bg-warning-subtle text-warning">{{ vendor.approvalStatus }}</span></td>
+            <td>{{ vendor.updatedAt | date: 'mediumDate' }}</td>
+            <td class="text-end">
+              <button class="btn btn-sm btn-outline-success me-2" type="button" (click)="approveVendor(vendor)">
+                Approve
+              </button>
+              <button class="btn btn-sm btn-outline-danger" type="button" (click)="rejectVendor(vendor)">
+                Reject
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="queue.length === 0">
+            <td colspan="6" class="text-center text-muted py-4">No vendors are currently waiting in the approval queue.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
