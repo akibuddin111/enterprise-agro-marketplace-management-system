@@ -46,6 +46,14 @@ A full-stack enterprise-grade **B2B Procurement & Supply Chain Management Platfo
 
 ---
 
+## 🎥 Project Demo
+
+Watch the demonstration of the Enterprise Agro Marketplace Management System:
+
+https://github.com/user-attachments/assets/4530292d-c35b-4bad-aca1-ffebdee6b539
+
+---
+
 ## ✨ Project at a Glance
 
 | Feature | Value |
